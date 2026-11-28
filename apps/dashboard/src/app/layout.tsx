@@ -6,11 +6,13 @@ export const metadata = {
   description: 'DPDP Act Compliance in 15 Minutes. Zero PII Stored. Shift-left PII discovery, multilingual consent capture, and sub-10ms API enforcement for Indian tech startups.',
   icons: {
     icon: [
-      { url: '/logo-transparent.png', type: 'image/png' },
-      { url: '/favicon.ico' }
+      { url: '/icon.svg?v=3', type: 'image/svg+xml' },
+      { url: '/favicon-32x32.png?v=3', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-16x16.png?v=3', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon.ico?v=3' }
     ],
-    shortcut: '/logo-transparent.png',
-    apple: '/logo-transparent.png'
+    shortcut: '/favicon.ico?v=3',
+    apple: '/apple-touch-icon.png?v=3'
   }
 };
 
@@ -24,10 +26,11 @@ export default function RootLayout({
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/logo-transparent.png" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/logo-transparent.png" />
-        <link rel="shortcut icon" href="/logo-transparent.png" />
-        <link rel="apple-touch-icon" href="/logo-transparent.png" />
+        <link rel="icon" type="image/svg+xml" href="/icon.svg?v=3" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=3" />
+        <link rel="shortcut icon" href="/favicon.ico?v=3" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
       </head>
       <body
         style={{
