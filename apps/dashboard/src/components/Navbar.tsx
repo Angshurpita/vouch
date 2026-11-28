@@ -1,4 +1,18 @@
+'use client';
+
 import React from 'react';
+import { useTheme } from './ThemeContext';
+import {
+  ChartBarIcon,
+  AlertTriangleIcon,
+  FileTextIcon,
+  TrashErasureIcon,
+  LockKeyIcon,
+  SunIcon,
+  MoonIcon,
+  CalendarClockIcon,
+  StatusDotIcon
+} from './Icons';
 
 export interface NavbarProps {
   activeTab: string;
@@ -6,24 +20,28 @@ export interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange }) => {
+  const { theme, toggleTheme, colors } = useTheme();
+
   const tabs = [
-    { id: 'overview', label: 'Overview & Posture', icon: '📊' },
-    { id: 'breach', label: '72-Hour Breach Room', icon: '🚨' },
-    { id: 'consent', label: 'Consent & Notices', icon: '📝' },
-    { id: 'rtbf', label: 'RTBF & Legal Holds', icon: '🗑️' },
-    { id: 'ledger', label: 'Audit Ledger', icon: '🔒' }
+    { id: 'overview', label: 'Overview & Posture', icon: <ChartBarIcon size={16} /> },
+    { id: 'breach', label: '72-Hour Breach Room', icon: <AlertTriangleIcon size={16} /> },
+    { id: 'consent', label: 'Consent & Notices', icon: <FileTextIcon size={16} /> },
+    { id: 'rtbf', label: 'RTBF & Legal Holds', icon: <TrashErasureIcon size={16} /> },
+    { id: 'ledger', label: 'Audit Ledger', icon: <LockKeyIcon size={16} /> }
   ];
 
   return (
     <header
       style={{
-        backgroundColor: 'rgba(15, 23, 42, 0.85)',
-        backdropFilter: 'blur(12px)',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+        backgroundColor: colors.navBg,
+        backdropFilter: 'blur(20px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+        borderBottom: `1px solid ${colors.navBorder}`,
         position: 'sticky',
         top: 0,
         zIndex: 50,
-        padding: '0 24px'
+        padding: '0 24px',
+        transition: 'background-color 0.25s ease, border-color 0.25s ease'
       }}
     >
       <div
@@ -38,18 +56,60 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange }) => {
       >
         {/* Brand */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <a href="/" style={{ textDecoration: 'none', color: 'inherit', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-            <span style={{ fontSize: '24px' }}>🛡️</span>
+          <a
+            href="/"
+            style={{
+              textDecoration: 'none',
+              color: 'inherit',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              cursor: 'pointer'
+            }}
+          >
+            <img
+              src="/logo-transparent.png"
+              alt="Vouch Logo"
+              width={34}
+              height={34}
+              style={{ objectFit: 'contain', display: 'block' }}
+            />
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ fontWeight: 800, fontSize: '18px', letterSpacing: '-0.5px', color: '#f8fafc' }}>
+                <span
+                  style={{
+                    fontWeight: 800,
+                    fontSize: '18px',
+                    letterSpacing: '-0.5px',
+                    color: colors.textPrimary
+                  }}
+                >
                   VOUCH
                 </span>
-                <span style={{ fontSize: '11px', color: '#38bdf8', fontFamily: 'monospace', fontWeight: 600 }}>
+                <span
+                  style={{
+                    fontSize: '11px',
+                    color: colors.accent,
+                    fontFamily: 'monospace',
+                    fontWeight: 700,
+                    backgroundColor: colors.accentBg,
+                    padding: '1px 6px',
+                    borderRadius: '4px'
+                  }}
+                >
                   @vouchops
                 </span>
               </div>
-              <span style={{ fontSize: '10px', color: '#64748b', display: 'block', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              <span
+                style={{
+                  fontSize: '10px',
+                  color: colors.textMuted,
+                  display: 'block',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.5px',
+                  fontWeight: 600
+                }}
+              >
                 Zero-PII DPDP Engine
               </span>
             </div>
@@ -60,22 +120,23 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange }) => {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '6px',
-              backgroundColor: 'rgba(14, 165, 233, 0.1)',
-              border: '1px solid rgba(14, 165, 233, 0.3)',
+              gap: '8px',
+              backgroundColor: colors.badgeBg,
+              border: `1px solid ${colors.badgeBorder}`,
               borderRadius: '20px',
-              padding: '4px 10px',
+              padding: '4px 12px',
               fontSize: '11px',
-              color: '#38bdf8'
+              fontWeight: 600,
+              color: colors.badgeText
             }}
           >
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#22c55e' }} />
+            <StatusDotIcon status="green" size={6} />
             <span>Mumbai (ap-south-1)</span>
           </div>
         </div>
 
         {/* Tab Navigation */}
-        <nav style={{ display: 'flex', gap: '4px' }}>
+        <nav style={{ display: 'flex', gap: '6px' }}>
           {tabs.map(tab => {
             const isActive = activeTab === tab.id;
             return (
@@ -85,43 +146,71 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange }) => {
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '6px',
-                  backgroundColor: isActive ? 'rgba(56, 189, 248, 0.15)' : 'transparent',
-                  color: isActive ? '#38bdf8' : '#94a3b8',
-                  border: isActive ? '1px solid rgba(56, 189, 248, 0.3)' : '1px solid transparent',
-                  borderRadius: '8px',
+                  gap: '8px',
+                  backgroundColor: isActive ? colors.accentBg : 'transparent',
+                  color: isActive ? colors.accent : colors.textSecondary,
+                  border: isActive ? `1px solid ${colors.badgeBorder}` : '1px solid transparent',
+                  borderRadius: '10px',
                   padding: '8px 14px',
                   fontSize: '13px',
-                  fontWeight: 500,
+                  fontWeight: 600,
                   cursor: 'pointer',
                   transition: 'all 0.15s ease'
                 }}
               >
-                <span>{tab.icon}</span>
+                <span style={{ display: 'flex', alignItems: 'center' }}>{tab.icon}</span>
                 <span>{tab.label}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* Enforcement Deadline Pill */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            backgroundColor: 'rgba(234, 179, 8, 0.1)',
-            border: '1px solid rgba(234, 179, 8, 0.3)',
-            borderRadius: '8px',
-            padding: '6px 12px',
-            fontSize: '11px',
-            color: '#facc15'
-          }}
-        >
-          <span>⚖️</span>
-          <span>
-            Enforcement: <strong>May 13, 2027</strong>
-          </span>
+        {/* Right Actions: Theme Toggle + Book Audit CTA */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          {/* Theme Switcher Button */}
+          <button
+            onClick={toggleTheme}
+            title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '38px',
+              height: '38px',
+              borderRadius: '10px',
+              backgroundColor: colors.cardBg,
+              border: `1px solid ${colors.cardBorder}`,
+              color: colors.textPrimary,
+              cursor: 'pointer',
+              transition: 'all 0.2s ease'
+            }}
+          >
+            {theme === 'dark' ? <SunIcon size={18} color="#facc15" /> : <MoonIcon size={18} color="#0284c7" />}
+          </button>
+
+          {/* Want an audit? Book a slot CTA */}
+          <a
+            href="https://cal.com/vouchops/audit"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              backgroundColor: colors.accent,
+              color: '#ffffff',
+              padding: '9px 18px',
+              borderRadius: '10px',
+              fontSize: '13px',
+              fontWeight: 700,
+              textDecoration: 'none',
+              boxShadow: `0 4px 14px ${colors.accentGlow}`,
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <CalendarClockIcon size={16} color="#ffffff" />
+            <span>Want an audit? Book a slot</span>
+          </a>
         </div>
       </div>
     </header>

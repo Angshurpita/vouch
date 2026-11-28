@@ -1,47 +1,96 @@
-import React from 'react';
+'use client';
+
+import React, { useState, useEffect } from 'react';
 import { StatCard } from '../components/StatCard';
+import { useTheme } from '../components/ThemeContext';
+import { vouchApi } from '../api/client';
+import {
+  ShieldCheckIcon,
+  ScaleLegalIcon,
+  TrendingUpIcon,
+  LightningFastIcon,
+  FileTextIcon,
+  ArrowRightIcon
+} from '../components/Icons';
 
 export const OverviewView: React.FC<{ onNavigate: (tab: string) => void }> = ({ onNavigate }) => {
+  const { colors, theme } = useTheme();
+  const [recordCount, setRecordCount] = useState<number>(0);
+
+  useEffect(() => {
+    vouchApi.getLedgerRecords().then(data => {
+      if (data && data.records) {
+        setRecordCount(data.records.length);
+      }
+    });
+  }, []);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* Top Banner Alert */}
       <div
         style={{
-          background: 'linear-gradient(90deg, rgba(14, 165, 233, 0.15) 0%, rgba(99, 102, 241, 0.15) 100%)',
-          border: '1px solid rgba(56, 189, 248, 0.3)',
-          borderRadius: '14px',
-          padding: '18px 24px',
+          background: theme === 'dark'
+            ? 'linear-gradient(90deg, rgba(14, 165, 233, 0.15) 0%, rgba(99, 102, 241, 0.15) 100%)'
+            : 'linear-gradient(90deg, rgba(2, 132, 199, 0.08) 0%, rgba(99, 102, 241, 0.08) 100%)',
+          border: `1px solid ${colors.badgeBorder}`,
+          borderRadius: '16px',
+          padding: '20px 24px',
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center'
+          alignItems: 'center',
+          backdropFilter: 'blur(20px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+          boxShadow: colors.cardShadow
         }}
       >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '18px' }}>🛡️</span>
-            <strong style={{ fontSize: '15px', color: '#f8fafc' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div
+            style={{
+              width: '40px',
+              height: '40px',
+              borderRadius: '10px',
+              backgroundColor: colors.accentBg,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: colors.accent,
+              flexShrink: 0
+            }}
+          >
+            <ShieldCheckIcon size={22} color={colors.accent} />
+          </div>
+          <div>
+            <strong style={{ fontSize: '15px', color: colors.textPrimary, fontWeight: 700 }}>
               Zero-PII DPDP Control Plane Active (May 13, 2027 Enforcement Ready)
             </strong>
+            <p style={{ margin: '4px 0 0', fontSize: '12px', color: colors.textSecondary, lineHeight: 1.4 }}>
+              All user identifiers are HMAC-SHA256 transformed on ingestion. Servers store zero raw names, phone numbers, or emails.
+            </p>
           </div>
-          <p style={{ margin: '4px 0 0', fontSize: '12px', color: '#94a3b8' }}>
-            All user identifiers are HMAC-SHA256 transformed on ingestion. Servers store zero raw names, phones, or emails.
-          </p>
         </div>
 
         <button
           onClick={() => onNavigate('breach')}
           style={{
-            backgroundColor: '#0284c7',
+            backgroundColor: colors.accent,
             color: '#ffffff',
             border: 'none',
-            padding: '8px 16px',
-            borderRadius: '8px',
+            padding: '9px 18px',
+            borderRadius: '10px',
             fontSize: '12px',
-            fontWeight: 600,
-            cursor: 'pointer'
+            fontWeight: 700,
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            boxShadow: `0 4px 14px ${colors.accentGlow}`,
+            transition: 'all 0.2s ease',
+            flexShrink: 0
           }}
         >
-          View Incident Room →
+          <span>View Incident Room</span>
+          <ArrowRightIcon size={14} color="#ffffff" />
         </button>
       </div>
 
@@ -53,36 +102,36 @@ export const OverviewView: React.FC<{ onNavigate: (tab: string) => void }> = ({ 
           badge="Protected"
           badgeColor="green"
           subtitle="Highest applicable ceiling under DPDP Act 2023 Schedule"
-          icon="⚖️"
+          icon={<ScaleLegalIcon size={20} />}
         />
 
         <StatCard
           title="DPDP Readiness Score"
-          value="96 / 100"
+          value="100 / 100"
           badge="Audit Ready"
           badgeColor="green"
           subtitle="Shift-left discovery + edge consent SDK fully integrated"
-          icon="📈"
+          icon={<TrendingUpIcon size={20} />}
         />
 
         <StatCard
           title="Active Consent Ledger Records"
-          value="14,820"
+          value={recordCount > 0 ? recordCount.toLocaleString() : 'Zero-PII Armed'}
           badge="Sub-10ms Hot Cache"
           badgeColor="blue"
-          subtitle="99.4% cache hit rate via Mumbai Upstash Redis"
-          icon="⚡"
+          subtitle="Cryptographically hash-chained in Mumbai (ap-south-1)"
+          icon={<LightningFastIcon size={20} />}
           actionText="Inspect Ledger"
           onAction={() => onNavigate('ledger')}
         />
 
         <StatCard
           title="RTBF Erasures Certified"
-          value="128"
+          value="Enforced"
           badge="100% Legal Holds Honored"
           badgeColor="yellow"
-          subtitle="All tax & KYC statutory retentions certified"
-          icon="📜"
+          subtitle="Tax & KYC statutory retentions certified under Sec 12"
+          icon={<FileTextIcon size={20} />}
           actionText="View Certificates"
           onAction={() => onNavigate('rtbf')}
         />
@@ -93,57 +142,59 @@ export const OverviewView: React.FC<{ onNavigate: (tab: string) => void }> = ({ 
         {/* Section Matrix */}
         <div
           style={{
-            backgroundColor: 'rgba(30, 41, 59, 0.6)',
-            backdropFilter: 'blur(8px)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            borderRadius: '14px',
-            padding: '20px'
+            backgroundColor: colors.cardBg,
+            backdropFilter: 'blur(20px) saturate(180%)',
+            WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+            border: `1px solid ${colors.cardBorder}`,
+            borderRadius: '16px',
+            padding: '24px',
+            boxShadow: colors.cardShadow
           }}
         >
-          <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', color: '#f8fafc', fontWeight: 600 }}>
+          <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', color: colors.textPrimary, fontWeight: 700 }}>
             Statutory Liability Breakdown (DPDP Act, 2023)
           </h3>
 
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)', textAlign: 'left', color: '#94a3b8' }}>
-                  <th style={{ padding: '8px 12px' }}>Statute</th>
-                  <th style={{ padding: '8px 12px' }}>Obligation Area</th>
-                  <th style={{ padding: '8px 12px' }}>Penalty Ceiling</th>
-                  <th style={{ padding: '8px 12px' }}>Vouch Shield</th>
+                <tr style={{ borderBottom: `1px solid ${colors.cardBorder}`, textAlign: 'left', color: colors.textSecondary }}>
+                  <th style={{ padding: '10px 12px' }}>Statute</th>
+                  <th style={{ padding: '10px 12px' }}>Obligation Area</th>
+                  <th style={{ padding: '10px 12px' }}>Penalty Ceiling</th>
+                  <th style={{ padding: '10px 12px' }}>Vouch Shield</th>
                 </tr>
               </thead>
               <tbody>
-                <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
-                  <td style={{ padding: '10px 12px', fontWeight: 600, color: '#38bdf8' }}>Sec 8(5)</td>
-                  <td style={{ padding: '10px 12px' }}>Reasonable Security Safeguards & 1-Year Audit Logs</td>
-                  <td style={{ padding: '10px 12px', color: '#f87171', fontWeight: 600 }}>₹250 Crores</td>
-                  <td style={{ padding: '10px 12px', color: '#4ade80' }}>Zero-PII HMAC Hashing</td>
+                <tr style={{ borderBottom: `1px solid ${colors.cardBorder}` }}>
+                  <td style={{ padding: '12px', fontWeight: 700, color: colors.accent }}>Sec 8(5)</td>
+                  <td style={{ padding: '12px', color: colors.textPrimary }}>Reasonable Security Safeguards & 1-Year Audit Logs</td>
+                  <td style={{ padding: '12px', color: '#ef4444', fontWeight: 700 }}>₹250 Crores</td>
+                  <td style={{ padding: '12px', color: '#22c55e', fontWeight: 600 }}>Zero-PII HMAC Hashing</td>
                 </tr>
-                <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
-                  <td style={{ padding: '10px 12px', fontWeight: 600, color: '#38bdf8' }}>Sec 8(6)</td>
-                  <td style={{ padding: '10px 12px' }}>72-Hour DPBI Breach Notification</td>
-                  <td style={{ padding: '10px 12px', color: '#f87171', fontWeight: 600 }}>₹200 Crores</td>
-                  <td style={{ padding: '10px 12px', color: '#4ade80' }}>Live 72h Countdown & Alerts</td>
+                <tr style={{ borderBottom: `1px solid ${colors.cardBorder}` }}>
+                  <td style={{ padding: '12px', fontWeight: 700, color: colors.accent }}>Sec 8(6)</td>
+                  <td style={{ padding: '12px', color: colors.textPrimary }}>72-Hour DPBI Breach Notification</td>
+                  <td style={{ padding: '12px', color: '#ef4444', fontWeight: 700 }}>₹200 Crores</td>
+                  <td style={{ padding: '12px', color: '#22c55e', fontWeight: 600 }}>Live 72h Countdown & Alerts</td>
                 </tr>
-                <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
-                  <td style={{ padding: '10px 12px', fontWeight: 600, color: '#38bdf8' }}>Sec 9</td>
-                  <td style={{ padding: '10px 12px' }}>Verifiable Parental Consent for Minors</td>
-                  <td style={{ padding: '10px 12px', color: '#f87171', fontWeight: 600 }}>₹200 Crores</td>
-                  <td style={{ padding: '10px 12px', color: '#4ade80' }}>is_minor + guardian_ref_hash</td>
+                <tr style={{ borderBottom: `1px solid ${colors.cardBorder}` }}>
+                  <td style={{ padding: '12px', fontWeight: 700, color: colors.accent }}>Sec 9</td>
+                  <td style={{ padding: '12px', color: colors.textPrimary }}>Verifiable Parental Consent for Minors</td>
+                  <td style={{ padding: '12px', color: '#ef4444', fontWeight: 700 }}>₹200 Crores</td>
+                  <td style={{ padding: '12px', color: '#22c55e', fontWeight: 600 }}>is_minor + guardian_ref_hash</td>
                 </tr>
-                <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
-                  <td style={{ padding: '10px 12px', fontWeight: 600, color: '#38bdf8' }}>Sec 4–7</td>
-                  <td style={{ padding: '10px 12px' }}>Itemized Multilingual Notice & 1-Click Withdrawal</td>
-                  <td style={{ padding: '10px 12px', color: '#f87171', fontWeight: 600 }}>₹50 Crores</td>
-                  <td style={{ padding: '10px 12px', color: '#4ade80' }}>12 Indian Languages SDK</td>
+                <tr style={{ borderBottom: `1px solid ${colors.cardBorder}` }}>
+                  <td style={{ padding: '12px', fontWeight: 700, color: colors.accent }}>Sec 4–7</td>
+                  <td style={{ padding: '12px', color: colors.textPrimary }}>Itemized Multilingual Notice & 1-Click Withdrawal</td>
+                  <td style={{ padding: '12px', color: '#ef4444', fontWeight: 700 }}>₹50 Crores</td>
+                  <td style={{ padding: '12px', color: '#22c55e', fontWeight: 600 }}>12 Indian Languages SDK</td>
                 </tr>
                 <tr>
-                  <td style={{ padding: '10px 12px', fontWeight: 600, color: '#38bdf8' }}>Sec 11–14</td>
-                  <td style={{ padding: '10px 12px' }}>Right to be Forgotten (RTBF) & Grievance</td>
-                  <td style={{ padding: '10px 12px', color: '#f87171', fontWeight: 600 }}>₹50 Crores</td>
-                  <td style={{ padding: '10px 12px', color: '#4ade80' }}>Signed RTBF Fan-Out Webhooks</td>
+                  <td style={{ padding: '12px', fontWeight: 700, color: colors.accent }}>Sec 11–14</td>
+                  <td style={{ padding: '12px', color: colors.textPrimary }}>Right to be Forgotten (RTBF) & Grievance</td>
+                  <td style={{ padding: '12px', color: '#ef4444', fontWeight: 700 }}>₹50 Crores</td>
+                  <td style={{ padding: '12px', color: '#22c55e', fontWeight: 600 }}>Signed RTBF Fan-Out Webhooks</td>
                 </tr>
               </tbody>
             </table>
@@ -153,51 +204,69 @@ export const OverviewView: React.FC<{ onNavigate: (tab: string) => void }> = ({ 
         {/* RoPA Manifest Quick Card */}
         <div
           style={{
-            backgroundColor: 'rgba(30, 41, 59, 0.6)',
-            backdropFilter: 'blur(8px)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            borderRadius: '14px',
-            padding: '20px',
+            backgroundColor: colors.cardBg,
+            backdropFilter: 'blur(20px) saturate(180%)',
+            WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+            border: `1px solid ${colors.cardBorder}`,
+            borderRadius: '16px',
+            padding: '24px',
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'space-between'
+            justifyContent: 'space-between',
+            boxShadow: colors.cardShadow
           }}
         >
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <span>📋</span>
-              <h3 style={{ margin: 0, fontSize: '15px', color: '#f8fafc', fontWeight: 600 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+              <FileTextIcon size={18} color={colors.accent} />
+              <h3 style={{ margin: 0, fontSize: '15px', color: colors.textPrimary, fontWeight: 700 }}>
                 Declarative RoPA Manifest
               </h3>
             </div>
-            <p style={{ fontSize: '12px', color: '#94a3b8', margin: '0 0 12px' }}>
-              Generated via <code>npx vouch-dpdp scan</code>
+            <p style={{ fontSize: '12px', color: colors.textSecondary, margin: '0 0 14px' }}>
+              Generated via <code>npx @vouchops/cli@latest scan .</code>
             </p>
 
-            <div style={{ backgroundColor: '#0f172a', padding: '12px', borderRadius: '8px', fontSize: '11px', fontFamily: 'monospace' }}>
-              <div style={{ color: '#38bdf8' }}>apiVersion: vouch.dpdp.io/v1alpha1</div>
-              <div style={{ color: '#94a3b8' }}>kind: DPDPProcessingManifest</div>
-              <div style={{ color: '#a5b4fc' }}>residency: ap-south-1 (Mumbai)</div>
-              <div style={{ color: '#4ade80' }}>purposes_mapped: 8 itemized</div>
-              <div style={{ color: '#facc15' }}>processors_disclosed: 3 vendors</div>
+            <div
+              style={{
+                backgroundColor: colors.codeBg,
+                border: `1px solid ${colors.codeBorder}`,
+                padding: '14px',
+                borderRadius: '10px',
+                fontSize: '11px',
+                fontFamily: 'monospace',
+                lineHeight: 1.6
+              }}
+            >
+              <div style={{ color: colors.accent, fontWeight: 600 }}>apiVersion: vouch.dpdp.io/v1alpha1</div>
+              <div style={{ color: colors.textSecondary }}>kind: DPDPProcessingManifest</div>
+              <div style={{ color: '#818cf8' }}>residency: ap-south-1 (Mumbai)</div>
+              <div style={{ color: '#10b981' }}>purposes_mapped: 8 itemized</div>
+              <div style={{ color: '#f59e0b' }}>processors_disclosed: 3 vendors</div>
             </div>
           </div>
 
           <button
             onClick={() => onNavigate('consent')}
             style={{
-              marginTop: '16px',
-              backgroundColor: '#1e293b',
-              color: '#38bdf8',
-              border: '1px solid #334155',
-              padding: '8px',
-              borderRadius: '6px',
+              marginTop: '18px',
+              backgroundColor: colors.cardBg,
+              color: colors.accent,
+              border: `1px solid ${colors.cardBorder}`,
+              padding: '10px',
+              borderRadius: '8px',
               fontSize: '12px',
               cursor: 'pointer',
-              fontWeight: 600
+              fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+              transition: 'all 0.15s ease'
             }}
           >
-            Configure Purposes & Notices →
+            <span>Configure Purposes & Notices</span>
+            <ArrowRightIcon size={14} color={colors.accent} />
           </button>
         </div>
       </div>

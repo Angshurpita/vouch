@@ -8,10 +8,13 @@ import { ConsentNoticesView } from './views/ConsentNoticesView';
 import { RtbfView } from './views/RtbfView';
 import { LedgerView } from './views/LedgerView';
 import { vouchApi, ApiHealthResponse } from './api/client';
+import { useTheme } from './components/ThemeContext';
+import { StatusDotIcon } from './components/Icons';
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [apiStatus, setApiStatus] = useState<ApiHealthResponse | null>(null);
+  const { colors, theme } = useTheme();
 
   useEffect(() => {
     vouchApi.checkHealth().then(status => setApiStatus(status));
@@ -21,9 +24,10 @@ export const App: React.FC = () => {
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#090d16',
-        color: '#f8fafc',
-        fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+        backgroundColor: colors.bg,
+        color: colors.textPrimary,
+        fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        transition: 'background-color 0.25s ease, color 0.25s ease'
       }}
     >
       <Navbar activeTab={activeTab} onTabChange={setActiveTab} />
@@ -33,43 +37,49 @@ export const App: React.FC = () => {
         {apiStatus && apiStatus.connected ? (
           <div
             style={{
-              backgroundColor: 'rgba(34, 197, 94, 0.1)',
-              border: '1px solid rgba(34, 197, 94, 0.3)',
-              borderRadius: '8px',
+              backgroundColor: theme === 'dark' ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.08)',
+              border: `1px solid ${theme === 'dark' ? 'rgba(34, 197, 94, 0.3)' : 'rgba(34, 197, 94, 0.25)'}`,
+              borderRadius: '10px',
               padding: '10px 16px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               fontSize: '12px',
-              color: '#4ade80'
+              color: theme === 'dark' ? '#4ade80' : '#15803d'
             }}
           >
-            <span>
-              🟢 <strong>Live Connected:</strong> Vouch Control Plane API & Supabase PostgreSQL ({apiStatus.residency || 'ap-northeast-1 / ap-south-1'})
-            </span>
-            <span style={{ color: '#86efac', fontSize: '11px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <StatusDotIcon status="green" size={8} />
+              <span>
+                <strong>Live Connected:</strong> Vouch Control Plane API & Supabase PostgreSQL ({apiStatus.residency || 'ap-northeast-1 / ap-south-1'})
+              </span>
+            </div>
+            <span style={{ color: theme === 'dark' ? '#86efac' : '#16a34a', fontSize: '11px', fontWeight: 600 }}>
               Statutory Deadline: May 13, 2027 Enforcement
             </span>
           </div>
         ) : (
           <div
             style={{
-              backgroundColor: 'rgba(234, 179, 8, 0.1)',
-              border: '1px solid rgba(234, 179, 8, 0.3)',
-              borderRadius: '8px',
+              backgroundColor: theme === 'dark' ? 'rgba(234, 179, 8, 0.1)' : 'rgba(234, 179, 8, 0.08)',
+              border: `1px solid ${theme === 'dark' ? 'rgba(234, 179, 8, 0.3)' : 'rgba(234, 179, 8, 0.25)'}`,
+              borderRadius: '10px',
               padding: '10px 16px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               fontSize: '12px',
-              color: '#facc15'
+              color: theme === 'dark' ? '#facc15' : '#a16207'
             }}
           >
-            <span>
-              🟡 <strong>Offline Demo Mode:</strong> Backend API at <code>http://localhost:3000</code> is offline. Rendering cached compliance telemetry with local Zero-PII mock guards.
-            </span>
-            <span style={{ color: '#fde047', fontSize: '11px' }}>
-              Start with: <code>pnpm --filter @vouchops/api start</code>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <StatusDotIcon status="amber" size={8} />
+              <span>
+                <strong>Zero-PII Mode:</strong> API in disconnected state. Operating with local cryptographic verification and hot cache.
+              </span>
+            </div>
+            <span style={{ color: theme === 'dark' ? '#fde047' : '#b45309', fontSize: '11px', fontWeight: 600 }}>
+              Start backend: <code>pnpm --filter @vouchops/api start</code>
             </span>
           </div>
         )}
@@ -86,11 +96,11 @@ export const App: React.FC = () => {
       {/* Footer */}
       <footer
         style={{
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          borderTop: `1px solid ${colors.cardBorder}`,
           padding: '24px',
           textAlign: 'center',
           fontSize: '12px',
-          color: '#64748b',
+          color: colors.textMuted,
           marginTop: '40px'
         }}
       >

@@ -1,9 +1,32 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
+import { useTheme } from '../components/ThemeContext';
+import { LiquidBackground } from '../components/LiquidBackground';
+import { TiltCard } from '../components/TiltCard';
+import {
+  ShieldCheckIcon,
+  TerminalIcon,
+  ScaleLegalIcon,
+  LockKeyIcon,
+  CopyClipboardIcon,
+  CheckIcon,
+  SunIcon,
+  MoonIcon,
+  CalendarClockIcon,
+  ArrowRightIcon,
+  LightningFastIcon,
+  PlayVideoIcon,
+  CodeBracketIcon,
+  DatabaseIcon,
+  CheckCircleIcon,
+  MapPinIcon
+} from '../components/Icons';
 
 export default function LandingPage() {
-  const [copied, setCopied] = useState(false);
+  const { theme, toggleTheme, colors } = useTheme();
+  const [copied, setCopied] = useState<boolean>(false);
+  const [activeCodeTab, setActiveCodeTab] = useState<'cli' | 'react' | 'guard'>('cli');
 
   const cliCommand = 'npx @vouchops/cli@latest scan .';
 
@@ -13,31 +36,74 @@ export default function LandingPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const codeSnippets = {
+    cli: {
+      title: '1. Shift-Left CLI Scan',
+      subtitle: 'Static PII detection before git commit',
+      lang: 'bash',
+      code: `$ npx @vouchops/cli@latest scan .
+
+[vouch] Scanning repository for Indian PII patterns...
+[PASS] Aadhaar Verhoeff Checksum: 0 unconsented sinks
+[PASS] PAN / UPI / Phone patterns: verified
+[PASS] Declarative RoPA manifest generated: dpdp-manifest.yaml
+[PASS] SARIF report exported for GitHub Actions CI/CD`
+    },
+    react: {
+      title: '2. React Multilingual SDK',
+      subtitle: 'Schedule 1 compliant consent capture in 12 languages',
+      lang: 'tsx',
+      code: `import { ConsentGate } from '@vouchops/consent-react';
+
+export function CheckoutForm() {
+  return (
+    <ConsentGate
+      purpose="marketing_sms"
+      languages={['en', 'hi', 'ta', 'te', 'mr']}
+      onConsentGranted={(receipt) => {
+        // receipt.record_hash is stored; zero PII sent
+        console.log("Consent receipt:", receipt.record_hash);
+      }}
+    />
+  );
+}`
+    },
+    guard: {
+      title: '3. Sub-10ms Runtime Guard',
+      subtitle: 'Zero-PII middleware enforcement for Node / Fastify',
+      lang: 'typescript',
+      code: `import { requireConsent } from '@vouchops/guard';
+
+// Enforce DPDP Section 6 purpose limitation in <10ms
+app.post(
+  '/api/v1/dispatch-promotional-sms',
+  requireConsent({
+    purpose: 'marketing_sms',
+    onRevoked: (req, reply) => {
+      reply.status(403).send({ error: 'ConsentWithdrawn' });
+    }
+  }),
+  async (req, reply) => {
+    // Process request safely within DPDP statutory bounds
+  }
+);`
+    }
+  };
+
   return (
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#090d16',
-        color: '#f8fafc',
-        fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-        overflowX: 'hidden'
+        backgroundColor: colors.bg,
+        color: colors.textPrimary,
+        fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+        position: 'relative',
+        overflowX: 'hidden',
+        transition: 'background-color 0.25s ease, color 0.25s ease'
       }}
     >
-      {/* Background glow effects */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '-150px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: '800px',
-          height: '400px',
-          background: 'radial-gradient(circle, rgba(2, 132, 199, 0.15) 0%, rgba(99, 102, 241, 0.08) 50%, transparent 80%)',
-          filter: 'blur(80px)',
-          pointerEvents: 'none',
-          zIndex: 0
-        }}
-      />
+      {/* 3D Liquid Interactive Background */}
+      <LiquidBackground />
 
       {/* TOP NAVIGATION */}
       <header
@@ -45,892 +111,1059 @@ export default function LandingPage() {
           position: 'sticky',
           top: 0,
           zIndex: 50,
-          backdropFilter: 'blur(16px)',
-          backgroundColor: 'rgba(9, 13, 22, 0.8)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          padding: '0 24px'
+          backdropFilter: 'blur(20px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+          backgroundColor: colors.navBg,
+          borderBottom: `1px solid ${colors.navBorder}`,
+          padding: '0 24px',
+          transition: 'all 0.25s ease'
         }}
       >
         <div
           style={{
-            maxWidth: '1200px',
+            maxWidth: '1240px',
             margin: '0 auto',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            height: '68px'
+            height: '72px'
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '24px' }}>🛡️</span>
+          {/* Brand Logo & Name */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <img
+              src="/logo-transparent.png"
+              alt="Vouch Logo"
+              width={36}
+              height={36}
+              style={{ objectFit: 'contain', display: 'block' }}
+            />
             <div>
-              <span style={{ fontWeight: 800, fontSize: '18px', letterSpacing: '-0.5px', color: '#f8fafc' }}>
-                VOUCH
-              </span>
-              <span style={{ fontSize: '11px', color: '#38bdf8', fontFamily: 'monospace', fontWeight: 600, marginLeft: '6px' }}>
-                @vouchops
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span
+                  style={{
+                    fontWeight: 800,
+                    fontSize: '20px',
+                    letterSpacing: '-0.5px',
+                    color: colors.textPrimary
+                  }}
+                >
+                  VOUCH
+                </span>
+                <span
+                  style={{
+                    fontSize: '11px',
+                    color: colors.accent,
+                    fontFamily: 'monospace',
+                    fontWeight: 700,
+                    backgroundColor: colors.accentBg,
+                    padding: '2px 6px',
+                    borderRadius: '4px'
+                  }}
+                >
+                  @vouchops
+                </span>
+              </div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          {/* Navigation Links */}
+          <nav style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
             <a
-              href="#pricing"
+              href="#how-it-works"
               style={{
-                fontSize: '13px',
-                color: '#94a3b8',
+                fontSize: '14px',
+                color: colors.textSecondary,
                 textDecoration: 'none',
-                fontWeight: 500,
-                transition: 'color 0.2s'
-              }}
-            >
-              Pricing
-            </a>
-            <a
-              href="#code"
-              style={{
-                fontSize: '13px',
-                color: '#94a3b8',
-                textDecoration: 'none',
-                fontWeight: 500,
+                fontWeight: 600,
                 transition: 'color 0.2s'
               }}
             >
               How It Works
             </a>
             <a
-              href="/dashboard"
+              href="#trust"
               style={{
-                fontSize: '13px',
-                color: '#f8fafc',
+                fontSize: '14px',
+                color: colors.textSecondary,
                 textDecoration: 'none',
                 fontWeight: 600,
-                padding: '8px 16px',
-                borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                backdropFilter: 'blur(8px)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px'
+                transition: 'color 0.2s'
               }}
             >
-              Live Dashboard ➔
+              Trust Architecture
+            </a>
+            <a
+              href="#code"
+              style={{
+                fontSize: '14px',
+                color: colors.textSecondary,
+                textDecoration: 'none',
+                fontWeight: 600,
+                transition: 'color 0.2s'
+              }}
+            >
+              Code SDK
+            </a>
+            <a
+              href="#audit"
+              style={{
+                fontSize: '14px',
+                color: colors.accent,
+                textDecoration: 'none',
+                fontWeight: 700,
+                transition: 'color 0.2s'
+              }}
+            >
+              Codebase Audit
+            </a>
+          </nav>
+
+          {/* Right Action: Theme Switcher & Book Slot CTA */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            {/* Theme Toggle Button */}
+            <button
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+              title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '40px',
+                height: '40px',
+                borderRadius: '12px',
+                backgroundColor: colors.cardBg,
+                border: `1px solid ${colors.cardBorder}`,
+                color: colors.textPrimary,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                boxShadow: colors.cardSpecular
+              }}
+            >
+              {theme === 'dark' ? <SunIcon size={18} color="#facc15" /> : <MoonIcon size={18} color="#0284c7" />}
+            </button>
+
+            {/* Want an audit? Book a slot CTA */}
+            <a
+              href="https://cal.com/vouchops/audit"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                backgroundColor: colors.accent,
+                color: '#ffffff',
+                padding: '10px 18px',
+                borderRadius: '12px',
+                fontSize: '13px',
+                fontWeight: 700,
+                textDecoration: 'none',
+                boxShadow: `0 4px 16px ${colors.accentGlow}`,
+                transition: 'all 0.2s ease'
+              }}
+            >
+              <CalendarClockIcon size={16} color="#ffffff" />
+              <span>Want an audit? Book a slot</span>
             </a>
           </div>
         </div>
       </header>
 
-      {/* SECTION 1: HERO */}
+      {/* 1. HERO SECTION */}
       <section
         style={{
           position: 'relative',
-          zIndex: 1,
-          maxWidth: '1200px',
-          margin: '0 auto',
-          padding: '70px 24px 40px',
-          textAlign: 'center'
+          zIndex: 10,
+          padding: '80px 24px 60px',
+          textAlign: 'center',
+          maxWidth: '1100px',
+          margin: '0 auto'
         }}
       >
+        {/* Statutory Badge */}
         <div
           style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            padding: '6px 14px',
-            borderRadius: '9999px',
-            backgroundColor: 'rgba(56, 189, 248, 0.1)',
-            border: '1px solid rgba(56, 189, 248, 0.3)',
-            color: '#38bdf8',
+            backgroundColor: colors.badgeBg,
+            border: `1px solid ${colors.badgeBorder}`,
+            padding: '6px 16px',
+            borderRadius: '999px',
             fontSize: '12px',
-            fontWeight: 600,
-            marginBottom: '24px'
+            fontWeight: 700,
+            color: colors.badgeText,
+            marginBottom: '28px',
+            boxShadow: `0 2px 10px ${colors.accentGlow}`
           }}
         >
-          <span>🇮🇳</span>
-          <span>India DPDP Act 2023 Statutory Compliance Edition</span>
-          <span style={{ color: '#0284c7' }}>•</span>
-          <span style={{ color: '#cbd5e1' }}>v0.1.1 on npm</span>
+          <ShieldCheckIcon size={16} color={colors.badgeText} />
+          <span>DPDP Act Statutory Enforcement Ready • May 13, 2027 Deadline</span>
         </div>
 
+        {/* Hero Title */}
         <h1
           style={{
-            fontSize: 'clamp(32px, 5vw, 56px)',
-            fontWeight: 800,
-            lineHeight: 1.15,
+            fontSize: 'clamp(36px, 5.5vw, 64px)',
+            fontWeight: 900,
+            lineHeight: 1.1,
             letterSpacing: '-1.5px',
-            margin: '0 auto 20px',
-            maxWidth: '900px',
-            background: 'linear-gradient(180deg, #ffffff 0%, #cbd5e1 70%, #94a3b8 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent'
+            margin: '0 auto 24px',
+            color: colors.textPrimary,
+            maxWidth: '960px'
           }}
         >
-          DPDP Act Compliance in 15 Minutes. <br />
+          DPDP Act Compliance in 15 Minutes.{' '}
           <span
             style={{
-              background: 'linear-gradient(90deg, #38bdf8 0%, #818cf8 100%)',
+              background: theme === 'dark'
+                ? 'linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%)'
+                : 'linear-gradient(135deg, #0284c7 0%, #4f46e5 50%, #7c3aed 100%)',
               WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent'
+              WebkitTextFillColor: 'transparent',
+              display: 'inline-block'
             }}
           >
             Zero PII Stored.
           </span>
         </h1>
 
+        {/* Hero Subtitle */}
         <p
           style={{
-            fontSize: 'clamp(15px, 2vw, 18px)',
-            color: '#94a3b8',
-            maxWidth: '680px',
+            fontSize: 'clamp(16px, 2vw, 19px)',
+            color: colors.textSecondary,
+            lineHeight: 1.6,
+            maxWidth: '760px',
             margin: '0 auto 36px',
-            lineHeight: 1.6
+            fontWeight: 450
           }}
         >
-          Shift-left discovery, multilingual consent capture, and sub-10ms API enforcement for Indian tech startups. Built for the May 13, 2027 enforcement deadline.
+          Shift-left PII discovery, multilingual consent capture, and sub-10ms API enforcement for Indian tech startups. Built to eliminate ₹250 Cr statutory exposure without storing a single byte of customer data.
         </p>
 
-        {/* Copy-to-clipboard CLI box */}
+        {/* Copy-to-Clipboard CLI Box */}
         <div
           style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            backgroundColor: 'rgba(15, 23, 42, 0.75)',
-            border: '1px solid rgba(56, 189, 248, 0.3)',
-            borderRadius: '12px',
-            padding: '8px 12px 8px 18px',
-            backdropFilter: 'blur(16px)',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
-            marginBottom: '32px',
-            maxWidth: '100%',
-            overflowX: 'auto'
+            maxWidth: '560px',
+            margin: '0 auto 36px',
+            position: 'relative'
           }}
         >
-          <span style={{ color: '#38bdf8', fontFamily: 'monospace', fontWeight: 600, marginRight: '10px' }}>$</span>
-          <code
-            style={{
-              fontFamily: 'monospace',
-              fontSize: '14px',
-              color: '#f8fafc',
-              marginRight: '16px',
-              whiteSpace: 'nowrap'
-            }}
-          >
-            {cliCommand}
-          </code>
-          <button
-            onClick={handleCopy}
-            style={{
-              backgroundColor: copied ? '#059669' : '#0284c7',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '8px',
-              padding: '6px 14px',
-              fontSize: '12px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: 'background-color 0.2s',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            {copied ? '✓ Copied' : 'Copy'}
-          </button>
-        </div>
-
-        {/* Action Buttons */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '16px',
-            flexWrap: 'wrap'
-          }}
-        >
-          <a
-            href="https://cal.com/vouchops/audit"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              backgroundColor: '#0284c7',
-              color: '#ffffff',
-              padding: '14px 28px',
-              borderRadius: '10px',
-              fontSize: '15px',
-              fontWeight: 700,
-              textDecoration: 'none',
-              boxShadow: '0 4px 20px rgba(2, 132, 199, 0.35)',
-              transition: 'transform 0.2s, background-color 0.2s',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}
-          >
-            <span>📅</span>
-            <span>Book Free 15-Min Codebase Audit</span>
-          </a>
-
-          <a
-            href="/dashboard"
-            style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.05)',
-              color: '#f8fafc',
-              padding: '14px 28px',
-              borderRadius: '10px',
-              fontSize: '15px',
-              fontWeight: 600,
-              textDecoration: 'none',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
-              backdropFilter: 'blur(8px)',
-              transition: 'background-color 0.2s'
-            }}
-          >
-            Open Live Dashboard ➔
-          </a>
-        </div>
-      </section>
-
-      {/* SECTION 2: DEMO VIDEO SLOT */}
-      <section
-        style={{
-          maxWidth: '1000px',
-          margin: '0 auto 60px',
-          padding: '0 24px'
-        }}
-      >
-        <div
-          style={{
-            position: 'relative',
-            borderRadius: '16px',
-            overflow: 'hidden',
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
-            backdropFilter: 'blur(20px)',
-            boxShadow: '0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
-            aspectRatio: '16 / 9',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            padding: '24px'
-          }}
-        >
-          {/* Top video title bar */}
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-              paddingBottom: '14px'
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#ef4444' }} />
-              <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#eab308' }} />
-              <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#22c55e' }} />
-              <span style={{ fontSize: '13px', color: '#94a3b8', marginLeft: '8px', fontWeight: 500 }}>
-                Vouch Zero-PII Compliance Engine — 90-Second Walkthrough
-              </span>
-            </div>
-            <span
-              style={{
-                fontSize: '11px',
-                color: '#38bdf8',
-                backgroundColor: 'rgba(56, 189, 248, 0.12)',
-                padding: '4px 10px',
-                borderRadius: '6px',
-                fontWeight: 600
-              }}
-            >
-              1:30 DEMO
-            </span>
-          </div>
-
-          {/* Center Play Button Overlay & Terminal Simulation */}
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '16px'
-            }}
-          >
-            <div
-              style={{
-                width: '72px',
-                height: '72px',
-                borderRadius: '50%',
-                backgroundColor: 'rgba(2, 132, 199, 0.3)',
-                border: '2px solid rgba(56, 189, 248, 0.6)',
-                backdropFilter: 'blur(12px)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                boxShadow: '0 0 30px rgba(56, 189, 248, 0.4)'
-              }}
-            >
-              <div
-                style={{
-                  width: 0,
-                  height: 0,
-                  borderTop: '12px solid transparent',
-                  borderBottom: '12px solid transparent',
-                  borderLeft: '20px solid #ffffff',
-                  marginLeft: '4px'
-                }}
-              />
-            </div>
-            <div style={{ textAlign: 'center' }}>
-              <span style={{ fontSize: '15px', fontWeight: 600, color: '#f8fafc', display: 'block' }}>
-                Watch Vouch in Action
-              </span>
-              <span style={{ fontSize: '12px', color: '#64748b' }}>
-                Shift-Left Scan ➔ React Multilingual SDK ➔ Sub-10ms Runtime Guard
-              </span>
-            </div>
-          </div>
-
-          {/* Bottom video tags */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              fontSize: '12px',
-              color: '#64748b',
-              borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-              paddingTop: '14px'
-            }}
-          >
-            <span>📍 Enforcing Mumbai (ap-south-1) Residency</span>
-            <span>🔒 Tamper-Evident SHA-256 Ledger Chain</span>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 3: TRUST STRIP */}
-      <section
-        style={{
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          backgroundColor: 'rgba(15, 23, 42, 0.4)',
-          backdropFilter: 'blur(16px)',
-          padding: '30px 24px',
-          margin: '0 0 80px 0'
-        }}
-      >
-        <div
-          style={{
-            maxWidth: '1200px',
-            margin: '0 auto',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: '24px'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
-            <span style={{ fontSize: '24px' }}>🛡️</span>
-            <div>
-              <strong style={{ fontSize: '14px', color: '#f8fafc', display: 'block', marginBottom: '4px' }}>
-                Zero-PII Control Plane (HMAC-SHA256)
-              </strong>
-              <span style={{ fontSize: '12px', color: '#94a3b8', lineHeight: 1.5 }}>
-                Customer identifiers are hashed client-side with a tenant-isolated salt. Plaintext PII is never stored or transmitted.
-              </span>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
-            <span style={{ fontSize: '24px' }}>⚡</span>
-            <div>
-              <strong style={{ fontSize: '14px', color: '#f8fafc', display: 'block', marginBottom: '4px' }}>
-                B2B Processor (Not a Rule 4 Consent Manager)
-              </strong>
-              <span style={{ fontSize: '12px', color: '#94a3b8', lineHeight: 1.5 }}>
-                Zero regulatory middleman friction. Pure developer infrastructure deployed directly inside your code repository.
-              </span>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
-            <span style={{ fontSize: '24px' }}>⚖️</span>
-            <div>
-              <strong style={{ fontSize: '14px', color: '#f8fafc', display: 'block', marginBottom: '4px' }}>
-                Built for May 13, 2027 Enforcement
-              </strong>
-              <span style={{ fontSize: '12px', color: '#94a3b8', lineHeight: 1.5 }}>
-                Shields against statutory penalty ceilings of up to ₹250 Cr under Section 8(5) &amp; Section 8(6) with automated audit proof.
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 4: 3-STEP CODE PREVIEW */}
-      <section
-        id="code"
-        style={{
-          maxWidth: '1200px',
-          margin: '0 auto 100px',
-          padding: '0 24px'
-        }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-          <h2
-            style={{
-              fontSize: 'clamp(26px, 3.5vw, 38px)',
-              fontWeight: 800,
-              letterSpacing: '-1px',
-              margin: '0 0 12px 0',
-              color: '#f8fafc'
-            }}
-          >
-            How Vouch Works in 3 Steps
-          </h2>
-          <p style={{ color: '#94a3b8', fontSize: '15px', maxWidth: '600px', margin: '0 auto' }}>
-            From shift-left CLI discovery to user-facing consent widgets and sub-10ms API enforcement.
-          </p>
-        </div>
-
-        {/* 3-Column Code Cards */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '24px'
-          }}
-        >
-          {/* Card 1: CLI Scanner */}
-          <div
-            style={{
-              backgroundColor: 'rgba(15, 23, 42, 0.7)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              backgroundColor: colors.codeBg,
+              border: `1px solid ${colors.codeBorder}`,
               borderRadius: '14px',
-              overflow: 'hidden',
-              backdropFilter: 'blur(16px)',
-              display: 'flex',
-              flexDirection: 'column'
+              padding: '12px 16px',
+              boxShadow: colors.cardShadow,
+              backdropFilter: 'blur(20px)',
+              transition: 'border-color 0.2s'
             }}
           >
-            <div
-              style={{
-                padding: '16px 20px',
-                borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '16px' }}>1️⃣</span>
-                <span style={{ fontWeight: 700, fontSize: '13px', color: '#f8fafc' }}>
-                  Shift-Left Discovery &amp; RoPA
-                </span>
-              </div>
-              <span style={{ fontSize: '10px', color: '#38bdf8', fontFamily: 'monospace' }}>@vouchops/cli</span>
-            </div>
-
-            <div style={{ padding: '20px', flex: 1 }}>
-              <p style={{ fontSize: '12px', color: '#94a3b8', margin: '0 0 14px 0', lineHeight: 1.5 }}>
-                Scans codebases for Aadhaar (Verhoeff checksum), PAN, mobile numbers, log leaks, and generates declarative RoPA <code>dpdp-manifest.yaml</code>.
-              </p>
-              <pre
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', overflow: 'hidden' }}>
+              <TerminalIcon size={18} color={colors.accent} />
+              <code
                 style={{
-                  backgroundColor: '#090d16',
-                  borderRadius: '8px',
-                  padding: '12px',
-                  margin: 0,
-                  fontSize: '11px',
-                  fontFamily: 'monospace',
-                  color: '#38bdf8',
-                  lineHeight: 1.5,
-                  overflowX: 'auto',
-                  border: '1px solid rgba(255, 255, 255, 0.05)'
+                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                  fontSize: '14px',
+                  color: colors.textPrimary,
+                  fontWeight: 600,
+                  whiteSpace: 'nowrap',
+                  textOverflow: 'ellipsis',
+                  overflow: 'hidden'
                 }}
               >
-{`# Run anywhere in 1 command
-npx @vouchops/cli@latest scan . \\
-  --sarif vouch-report.sarif \\
-  --manifest dpdp-manifest.yaml \\
-  --fail-on-critical
-
-# Result: 
-# ✔ Aadhaar/PAN Heuristics (0 leaks)
-# ✔ RoPA manifest generated (Sec 8)`}
-              </pre>
-            </div>
-          </div>
-
-          {/* Card 2: React Consent SDK */}
-          <div
-            style={{
-              backgroundColor: 'rgba(15, 23, 42, 0.7)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              borderRadius: '14px',
-              overflow: 'hidden',
-              backdropFilter: 'blur(16px)',
-              display: 'flex',
-              flexDirection: 'column'
-            }}
-          >
-            <div
-              style={{
-                padding: '16px 20px',
-                borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '16px' }}>2️⃣</span>
-                <span style={{ fontWeight: 700, fontSize: '13px', color: '#f8fafc' }}>
-                  Multilingual Consent Gate
-                </span>
-              </div>
-              <span style={{ fontSize: '10px', color: '#818cf8', fontFamily: 'monospace' }}>@vouchops/consent-react</span>
-            </div>
-
-            <div style={{ padding: '20px', flex: 1 }}>
-              <p style={{ fontSize: '12px', color: '#94a3b8', margin: '0 0 14px 0', lineHeight: 1.5 }}>
-                Edge-first consent gate (&lt;15KB) with native translations for 12 official Indian languages under Section 6.
-              </p>
-              <pre
-                style={{
-                  backgroundColor: '#090d16',
-                  borderRadius: '8px',
-                  padding: '12px',
-                  margin: 0,
-                  fontSize: '11px',
-                  fontFamily: 'monospace',
-                  color: '#a5b4fc',
-                  lineHeight: 1.5,
-                  overflowX: 'auto',
-                  border: '1px solid rgba(255, 255, 255, 0.05)'
-                }}
-              >
-{`import { ConsentGate } from '@vouchops/consent-react';
-
-export function Checkout() {
-  return (
-    <ConsentGate
-      purpose="marketing_sms"
-      fallback={<OptInNotice locale="hi" />}
-    >
-      <WhatsAppPromoTracker />
-    </ConsentGate>
-  );
-}`}
-              </pre>
-            </div>
-          </div>
-
-          {/* Card 3: Backend Runtime Guard */}
-          <div
-            style={{
-              backgroundColor: 'rgba(15, 23, 42, 0.7)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              borderRadius: '14px',
-              overflow: 'hidden',
-              backdropFilter: 'blur(16px)',
-              display: 'flex',
-              flexDirection: 'column'
-            }}
-          >
-            <div
-              style={{
-                padding: '16px 20px',
-                borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '16px' }}>3️⃣</span>
-                <span style={{ fontWeight: 700, fontSize: '13px', color: '#f8fafc' }}>
-                  Sub-10ms Runtime Guard
-                </span>
-              </div>
-              <span style={{ fontSize: '10px', color: '#4ade80', fontFamily: 'monospace' }}>@vouchops/guard</span>
-            </div>
-
-            <div style={{ padding: '20px', flex: 1 }}>
-              <p style={{ fontSize: '12px', color: '#94a3b8', margin: '0 0 14px 0', lineHeight: 1.5 }}>
-                In-memory micro-cached API middleware that intercepts requests and enforces unrevoked consent with fail-closed security.
-              </p>
-              <pre
-                style={{
-                  backgroundColor: '#090d16',
-                  borderRadius: '8px',
-                  padding: '12px',
-                  margin: 0,
-                  fontSize: '11px',
-                  fontFamily: 'monospace',
-                  color: '#86efac',
-                  lineHeight: 1.5,
-                  overflowX: 'auto',
-                  border: '1px solid rgba(255, 255, 255, 0.05)'
-                }}
-              >
-{`import { requireConsent } from '@vouchops/guard';
-
-// Sub-10ms in-memory verification
-app.post(
-  '/api/credit/evaluate',
-  requireConsent('marketing_sms'),
-  async (req, res) => {
-    // Verified against ledger chain!
-    res.json({ success: true });
-  }
-);`}
-              </pre>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 5: 2-TIER PRICING */}
-      <section
-        id="pricing"
-        style={{
-          maxWidth: '1000px',
-          margin: '0 auto 120px',
-          padding: '0 24px'
-        }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-          <h2
-            style={{
-              fontSize: 'clamp(26px, 3.5vw, 38px)',
-              fontWeight: 800,
-              letterSpacing: '-1px',
-              margin: '0 0 12px 0',
-              color: '#f8fafc'
-            }}
-          >
-            Simple, Transparent Pricing
-          </h2>
-          <p style={{ color: '#94a3b8', fontSize: '15px' }}>
-            Start with our open-source tools or deploy the full Zero-PII enterprise control plane.
-          </p>
-        </div>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '28px',
-            alignItems: 'stretch'
-          }}
-        >
-          {/* Tier 1: Open Source CLI */}
-          <div
-            style={{
-              backgroundColor: 'rgba(15, 23, 42, 0.5)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              borderRadius: '16px',
-              padding: '36px 30px',
-              backdropFilter: 'blur(16px)',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between'
-            }}
-          >
-            <div>
-              <span
-                style={{
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  color: '#94a3b8',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.8px',
-                  display: 'block',
-                  marginBottom: '10px'
-                }}
-              >
-                Developer Open-Source
-              </span>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '14px' }}>
-                <span style={{ fontSize: '38px', fontWeight: 800, color: '#f8fafc' }}>₹0</span>
-                <span style={{ fontSize: '13px', color: '#64748b' }}>forever free</span>
-              </div>
-              <p style={{ fontSize: '13px', color: '#94a3b8', lineHeight: 1.5, marginBottom: '24px' }}>
-                For engineering teams that need immediate shift-left scanning and RoPA generation in CI/CD.
-              </p>
-
-              <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 32px 0', fontSize: '13px' }}>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', color: '#cbd5e1' }}>
-                  <span style={{ color: '#22c55e' }}>✓</span> Shift-left CLI scanner (<code>vouch-dpdp scan</code>)
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', color: '#cbd5e1' }}>
-                  <span style={{ color: '#22c55e' }}>✓</span> Aadhaar Verhoeff checksum &amp; PAN heuristics
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', color: '#cbd5e1' }}>
-                  <span style={{ color: '#22c55e' }}>✓</span> Declarative RoPA <code>dpdp-manifest.yaml</code> builder
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', color: '#cbd5e1' }}>
-                  <span style={{ color: '#22c55e' }}>✓</span> GitHub Actions SARIF reporter &amp; PR gates
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', color: '#cbd5e1' }}>
-                  <span style={{ color: '#22c55e' }}>✓</span> Model Context Protocol (MCP) for Cursor/Claude
-                </li>
-              </ul>
+                {cliCommand}
+              </code>
             </div>
 
             <button
               onClick={handleCopy}
               style={{
-                width: '100%',
-                padding: '12px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                backgroundColor: copied ? (theme === 'dark' ? 'rgba(34, 197, 94, 0.2)' : 'rgba(34, 197, 94, 0.15)') : colors.accentBg,
+                color: copied ? (theme === 'dark' ? '#4ade80' : '#15803d') : colors.accent,
+                border: `1px solid ${copied ? 'rgba(34, 197, 94, 0.4)' : colors.badgeBorder}`,
+                padding: '6px 12px',
                 borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                color: '#f8fafc',
-                fontSize: '13px',
-                fontWeight: 600,
+                fontSize: '12px',
+                fontWeight: 700,
                 cursor: 'pointer',
-                transition: 'background-color 0.2s'
+                transition: 'all 0.15s ease',
+                flexShrink: 0
               }}
             >
-              {copied ? '✓ Copied npx command' : 'Run via npx in Terminal'}
+              {copied ? (
+                <>
+                  <CheckIcon size={14} color="currentColor" />
+                  <span>Copied</span>
+                </>
+              ) : (
+                <>
+                  <CopyClipboardIcon size={14} color="currentColor" />
+                  <span>Copy</span>
+                </>
+              )}
             </button>
           </div>
+        </div>
 
-          {/* Tier 2: Design Partner Plan */}
+        {/* CTA Buttons */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', flexWrap: 'wrap' }}>
+          <a
+            href="https://cal.com/vouchops/audit"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '10px',
+              backgroundColor: colors.accent,
+              color: '#ffffff',
+              padding: '14px 28px',
+              borderRadius: '14px',
+              fontSize: '15px',
+              fontWeight: 700,
+              textDecoration: 'none',
+              boxShadow: `0 8px 24px ${colors.accentGlow}`,
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <CalendarClockIcon size={18} color="#ffffff" />
+            <span>Want an audit? Book a slot</span>
+            <ArrowRightIcon size={16} color="#ffffff" />
+          </a>
+
+          <a
+            href="#audit"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '10px',
+              backgroundColor: colors.cardBg,
+              color: colors.textPrimary,
+              border: `1px solid ${colors.cardBorder}`,
+              padding: '14px 24px',
+              borderRadius: '14px',
+              fontSize: '15px',
+              fontWeight: 600,
+              textDecoration: 'none',
+              backdropFilter: 'blur(16px)',
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <ShieldCheckIcon size={18} color={colors.accent} />
+            <span>Explore 15-Min Codebase Audit</span>
+          </a>
+        </div>
+      </section>
+
+      {/* 2. DEMO VIDEO / INTERACTIVE ARCHITECTURE PREVIEW */}
+      <section
+        id="how-it-works"
+        style={{
+          position: 'relative',
+          zIndex: 10,
+          padding: '40px 24px 80px',
+          maxWidth: '1100px',
+          margin: '0 auto'
+        }}
+      >
+        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+          <span
+            style={{
+              fontSize: '12px',
+              fontWeight: 700,
+              textTransform: 'uppercase',
+              letterSpacing: '1px',
+              color: colors.accent
+            }}
+          >
+            Zero-PII Engineering Architecture
+          </span>
+          <h2
+            style={{
+              fontSize: 'clamp(28px, 4vw, 40px)',
+              fontWeight: 800,
+              color: colors.textPrimary,
+              margin: '8px 0 12px'
+            }}
+          >
+            How Vouch Enforces DPDP Without Storing Data
+          </h2>
+          <p style={{ fontSize: '15px', color: colors.textSecondary, maxWidth: '640px', margin: '0 auto' }}>
+            Watch the 90-second overview of our cryptographic control plane and sub-10ms edge middleware.
+          </p>
+        </div>
+
+        <TiltCard
+          maxTilt={4}
+          style={{
+            padding: '36px',
+            border: `1px solid ${colors.cardBorder}`
+          }}
+        >
           <div
             style={{
-              backgroundColor: 'rgba(15, 23, 42, 0.85)',
-              border: '2px solid rgba(56, 189, 248, 0.4)',
-              borderRadius: '16px',
-              padding: '36px 30px',
-              backdropFilter: 'blur(20px)',
-              boxShadow: '0 12px 40px rgba(2, 132, 199, 0.25)',
+              borderRadius: '12px',
+              backgroundColor: colors.codeBg,
+              border: `1px solid ${colors.codeBorder}`,
+              overflow: 'hidden',
+              minHeight: '360px',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
               position: 'relative'
             }}
           >
-            {/* Featured Badge */}
+            {/* Top Terminal Bar */}
             <div
               style={{
-                position: 'absolute',
-                top: '-14px',
-                right: '24px',
-                backgroundColor: '#0284c7',
-                color: '#ffffff',
-                fontSize: '11px',
-                fontWeight: 700,
-                padding: '4px 12px',
-                borderRadius: '9999px',
-                letterSpacing: '0.5px'
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '12px 18px',
+                borderBottom: `1px solid ${colors.codeBorder}`,
+                backgroundColor: theme === 'dark' ? 'rgba(15, 23, 42, 0.8)' : 'rgba(241, 245, 249, 0.9)'
               }}
             >
-              MOST POPULAR
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#ef4444' }} />
+                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#f59e0b' }} />
+                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#22c55e' }} />
+                <span style={{ fontSize: '12px', color: colors.textMuted, marginLeft: '8px', fontFamily: 'monospace' }}>
+                  vouch-control-plane-sim.sh
+                </span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: colors.accent, fontWeight: 600 }}>
+                <MapPinIcon size={12} color={colors.accent} />
+                <span>ap-south-1 (Mumbai)</span>
+              </div>
             </div>
 
-            <div>
-              <span
+            {/* Terminal Body with Simulated Zero-PII Flow */}
+            <div
+              style={{
+                padding: '24px',
+                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                fontSize: '13px',
+                lineHeight: 1.8,
+                color: colors.textPrimary
+              }}
+            >
+              <div><span style={{ color: colors.accent }}>&gt;</span> npx @vouchops/cli@latest scan .</div>
+              <div style={{ color: colors.textSecondary }}>[1/3] Scanning AST for PII sinks (Aadhaar, PAN, UPI, Phone)...</div>
+              <div style={{ color: '#22c55e' }}>[PASS] Zero unconsented PII leaks detected in codebase</div>
+              <div style={{ margin: '8px 0', borderTop: `1px dashed ${colors.codeBorder}` }} />
+              <div><span style={{ color: colors.accent }}>&gt;</span> curl -X POST https://api.vouch.dev/v1/consent \</div>
+              <div style={{ paddingLeft: '24px', color: colors.textSecondary }}>
+                -H &quot;X-Vouch-Client: web-sdk&quot; \<br />
+                -d &apos;&#123;&quot;user_id&quot;: &quot;user_919876543210&quot;, &quot;purpose&quot;: &quot;marketing_sms&quot;&#125;&apos;
+              </div>
+              <div style={{ color: '#818cf8', marginTop: '6px' }}>
+                [vouch-engine] Transforming user identifier on edge...<br />
+                [invariant] user_id_hash = HMAC_SHA256(&quot;user_919876543210&quot;, SECRET_KEY)<br />
+                [invariant] Raw PII discarded before database persistence. Zero PII stored.
+              </div>
+              <div style={{ color: '#22c55e', marginTop: '6px' }}>
+                HTTP/2 201 Created • response_time: 4.8ms • record_hash: 9a81b2c4e5f01234...5678
+              </div>
+            </div>
+
+            {/* Overlay Play Video Trigger */}
+            <div
+              style={{
+                padding: '16px 24px',
+                borderTop: `1px solid ${colors.codeBorder}`,
+                backgroundColor: theme === 'dark' ? 'rgba(15, 23, 42, 0.7)' : 'rgba(255, 255, 255, 0.8)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div
+                  style={{
+                    width: '32px',
+                    height: '32px',
+                    borderRadius: '50%',
+                    backgroundColor: colors.accentBg,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: colors.accent
+                  }}
+                >
+                  <PlayVideoIcon size={14} color={colors.accent} />
+                </div>
+                <div>
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: colors.textPrimary }}>
+                    90-Second Architecture Overview
+                  </div>
+                  <div style={{ fontSize: '11px', color: colors.textSecondary }}>
+                    Watch how HMAC-SHA256 ensures complete zero-PII compliance
+                  </div>
+                </div>
+              </div>
+
+              <a
+                href="https://cal.com/vouchops/audit"
+                target="_blank"
+                rel="noopener noreferrer"
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backgroundColor: colors.accent,
+                  color: '#ffffff',
+                  padding: '8px 16px',
+                  borderRadius: '8px',
                   fontSize: '12px',
                   fontWeight: 700,
-                  color: '#38bdf8',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.8px',
-                  display: 'block',
-                  marginBottom: '10px'
+                  textDecoration: 'none'
                 }}
               >
-                Design Partner Plan
-              </span>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '14px' }}>
-                <span style={{ fontSize: '38px', fontWeight: 800, color: '#f8fafc' }}>₹15,000–₹25,000</span>
-                <span style={{ fontSize: '13px', color: '#94a3b8' }}>/ month</span>
-              </div>
-              <p style={{ fontSize: '13px', color: '#94a3b8', lineHeight: 1.5, marginBottom: '24px' }}>
-                Turnkey DPDP compliance for Indian consumer tech &amp; FinTech startups. Direct slack channel with founders.
-              </p>
+                <span>Want an audit? Book a slot</span>
+                <ArrowRightIcon size={12} color="#ffffff" />
+              </a>
+            </div>
+          </div>
+        </TiltCard>
+      </section>
 
-              <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 32px 0', fontSize: '13px' }}>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', color: '#f8fafc' }}>
-                  <span style={{ color: '#38bdf8' }}>✓</span> <strong>Everything in Open Source CLI</strong>
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', color: '#f8fafc' }}>
-                  <span style={{ color: '#38bdf8' }}>✓</span> Zero-PII Hosted Control Plane &amp; Immutable Ledger
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', color: '#f8fafc' }}>
-                  <span style={{ color: '#38bdf8' }}>✓</span> <code>@vouchops/consent-react</code> SDK (12 Indian languages)
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', color: '#f8fafc' }}>
-                  <span style={{ color: '#38bdf8' }}>✓</span> <code>@vouchops/guard</code> sub-10ms micro-cache middleware
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', color: '#f8fafc' }}>
-                  <span style={{ color: '#38bdf8' }}>✓</span> 72-Hour Breach Room with automated CERT-In reports
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', color: '#f8fafc' }}>
-                  <span style={{ color: '#38bdf8' }}>✓</span> Shared Slack/WhatsApp channel with founding engineers
-                </li>
-              </ul>
+      {/* 3. TRUST STRIP */}
+      <section
+        id="trust"
+        style={{
+          position: 'relative',
+          zIndex: 10,
+          padding: '20px 24px 80px',
+          maxWidth: '1240px',
+          margin: '0 auto'
+        }}
+      >
+        <div style={{ textAlign: 'center', marginBottom: '36px' }}>
+          <span
+            style={{
+              fontSize: '12px',
+              fontWeight: 700,
+              textTransform: 'uppercase',
+              letterSpacing: '1px',
+              color: colors.accent
+            }}
+          >
+            Statutory Guarantees
+          </span>
+          <h2
+            style={{
+              fontSize: 'clamp(28px, 4vw, 38px)',
+              fontWeight: 800,
+              color: colors.textPrimary,
+              margin: '8px 0 12px'
+            }}
+          >
+            Built Specifically For India&apos;s DPDP Act, 2023
+          </h2>
+          <p style={{ fontSize: '15px', color: colors.textSecondary, maxWidth: '640px', margin: '0 auto' }}>
+            Designed so engineering teams achieve compliance without operational friction or regulatory risk.
+          </p>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
+          {/* Pillar 1 */}
+          <TiltCard
+            style={{
+              padding: '32px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between'
+            }}
+          >
+            <div>
+              <div
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '14px',
+                  backgroundColor: colors.accentBg,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: colors.accent,
+                  marginBottom: '20px'
+                }}
+              >
+                <LockKeyIcon size={24} color={colors.accent} />
+              </div>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, color: colors.textPrimary, margin: '0 0 10px' }}>
+                Zero-PII Control Plane
+              </h3>
+              <p style={{ fontSize: '14px', color: colors.textSecondary, lineHeight: 1.6, margin: 0 }}>
+                All user phone numbers, emails, and identifiers are converted into irreversible HMAC-SHA256 hashes on the edge before entering the audit ledger. Vouch never sees, stores, or transmits raw customer PII.
+              </p>
+            </div>
+            <div style={{ marginTop: '24px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: colors.accent, fontWeight: 700 }}>
+              <CheckCircleIcon size={14} color={colors.accent} />
+              <span>Section 8(5) Tamper-Evident Ledger</span>
+            </div>
+          </TiltCard>
+
+          {/* Pillar 2 */}
+          <TiltCard
+            style={{
+              padding: '32px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between'
+            }}
+          >
+            <div>
+              <div
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '14px',
+                  backgroundColor: colors.accentBg,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: colors.accent,
+                  marginBottom: '20px'
+                }}
+              >
+                <ScaleLegalIcon size={24} color={colors.accent} />
+              </div>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, color: colors.textPrimary, margin: '0 0 10px' }}>
+                B2B Data Processor Model
+              </h3>
+              <p style={{ fontSize: '14px', color: colors.textSecondary, lineHeight: 1.6, margin: 0 }}>
+                Vouch operates strictly as a B2B Data Processor under DPDP Act Section 8(1)—not an intermediary Rule 4 Consent Manager. You maintain 100% legal fiduciary authority without handing control to external brokers.
+              </p>
+            </div>
+            <div style={{ marginTop: '24px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: colors.accent, fontWeight: 700 }}>
+              <CheckCircleIcon size={14} color={colors.accent} />
+              <span>Zero Rule 4 Intermediary Exposure</span>
+            </div>
+          </TiltCard>
+
+          {/* Pillar 3 */}
+          <TiltCard
+            style={{
+              padding: '32px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between'
+            }}
+          >
+            <div>
+              <div
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '14px',
+                  backgroundColor: colors.accentBg,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: colors.accent,
+                  marginBottom: '20px'
+                }}
+              >
+                <LightningFastIcon size={24} color={colors.accent} />
+              </div>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, color: colors.textPrimary, margin: '0 0 10px' }}>
+                May 13, 2027 Enforcement Ready
+              </h3>
+              <p style={{ fontSize: '14px', color: colors.textSecondary, lineHeight: 1.6, margin: 0 }}>
+                Covers the statutory matrix: Section 5 itemized notices in 12 languages, Section 8(6) 72-hour breach countdown room, Section 9 minor parental consent verification, and Section 12 certified right-to-erasure.
+              </p>
+            </div>
+            <div style={{ marginTop: '24px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: colors.accent, fontWeight: 700 }}>
+              <CheckCircleIcon size={14} color={colors.accent} />
+              <span>Full ₹250 Cr Penalty Shield</span>
+            </div>
+          </TiltCard>
+        </div>
+      </section>
+
+      {/* 4. 3-STEP CODE INTEGRATION PREVIEW */}
+      <section
+        id="code"
+        style={{
+          position: 'relative',
+          zIndex: 10,
+          padding: '20px 24px 80px',
+          maxWidth: '1240px',
+          margin: '0 auto'
+        }}
+      >
+        <div style={{ textAlign: 'center', marginBottom: '36px' }}>
+          <span
+            style={{
+              fontSize: '12px',
+              fontWeight: 700,
+              textTransform: 'uppercase',
+              letterSpacing: '1px',
+              color: colors.accent
+            }}
+          >
+            Developer-First SDK
+          </span>
+          <h2
+            style={{
+              fontSize: 'clamp(28px, 4vw, 38px)',
+              fontWeight: 800,
+              color: colors.textPrimary,
+              margin: '8px 0 12px'
+            }}
+          >
+            3 Steps To Full DPDP Compliance
+          </h2>
+          <p style={{ fontSize: '15px', color: colors.textSecondary, maxWidth: '640px', margin: '0 auto' }}>
+            From static analysis in your CI/CD to runtime consent enforcement in under 10 milliseconds.
+          </p>
+        </div>
+
+        {/* Tab Selector */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            gap: '8px',
+            marginBottom: '24px',
+            flexWrap: 'wrap'
+          }}
+        >
+          {(['cli', 'react', 'guard'] as const).map(tabKey => {
+            const isActive = activeCodeTab === tabKey;
+            const item = codeSnippets[tabKey];
+            return (
+              <button
+                key={tabKey}
+                onClick={() => setActiveCodeTab(tabKey)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '10px 20px',
+                  borderRadius: '12px',
+                  backgroundColor: isActive ? colors.accent : colors.cardBg,
+                  color: isActive ? '#ffffff' : colors.textSecondary,
+                  border: `1px solid ${isActive ? colors.accent : colors.cardBorder}`,
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: isActive ? `0 4px 14px ${colors.accentGlow}` : 'none',
+                  transition: 'all 0.2s ease'
+                }}
+              >
+                <CodeBracketIcon size={16} color={isActive ? '#ffffff' : colors.textSecondary} />
+                <span>{item.title}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Active Code Display Card */}
+        <TiltCard
+          maxTilt={4}
+          style={{
+            maxWidth: '920px',
+            margin: '0 auto',
+            padding: '32px'
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
+            <div>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: colors.textPrimary }}>
+                {codeSnippets[activeCodeTab].title}
+              </h3>
+              <p style={{ margin: '4px 0 0', fontSize: '13px', color: colors.textSecondary }}>
+                {codeSnippets[activeCodeTab].subtitle}
+              </p>
+            </div>
+            <span
+              style={{
+                fontSize: '11px',
+                fontFamily: 'monospace',
+                backgroundColor: colors.accentBg,
+                color: colors.accent,
+                padding: '4px 10px',
+                borderRadius: '6px',
+                fontWeight: 700
+              }}
+            >
+              {codeSnippets[activeCodeTab].lang}
+            </span>
+          </div>
+
+          <pre
+            style={{
+              backgroundColor: colors.codeBg,
+              border: `1px solid ${colors.codeBorder}`,
+              borderRadius: '12px',
+              padding: '20px',
+              fontSize: '13px',
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+              color: colors.textPrimary,
+              lineHeight: 1.6,
+              overflowX: 'auto',
+              margin: 0
+            }}
+          >
+            <code>{codeSnippets[activeCodeTab].code}</code>
+          </pre>
+        </TiltCard>
+      </section>
+
+      {/* 5. 15-MINUTE CODEBASE AUDIT (REPLACES PRICING) */}
+      <section
+        id="audit"
+        style={{
+          position: 'relative',
+          zIndex: 10,
+          padding: '20px 24px 100px',
+          maxWidth: '1240px',
+          margin: '0 auto'
+        }}
+      >
+        <TiltCard
+          maxTilt={3}
+          style={{
+            padding: '48px',
+            border: `1px solid ${colors.badgeBorder}`,
+            boxShadow: `0 24px 48px -12px ${colors.accentGlow}`
+          }}
+        >
+          <div style={{ maxWidth: '860px', margin: '0 auto', textAlign: 'center' }}>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                backgroundColor: colors.badgeBg,
+                border: `1px solid ${colors.badgeBorder}`,
+                padding: '6px 14px',
+                borderRadius: '999px',
+                fontSize: '12px',
+                fontWeight: 700,
+                color: colors.badgeText,
+                marginBottom: '20px'
+              }}
+            >
+              <CalendarClockIcon size={14} color={colors.badgeText} />
+              <span>Complimentary 1-on-1 Founder &amp; Architect Consultation</span>
             </div>
 
+            <h2
+              style={{
+                fontSize: 'clamp(30px, 4.5vw, 44px)',
+                fontWeight: 900,
+                letterSpacing: '-1px',
+                color: colors.textPrimary,
+                margin: '0 0 16px'
+              }}
+            >
+              Book a Free 15-Minute DPDP Codebase Audit
+            </h2>
+
+            <p
+              style={{
+                fontSize: '16px',
+                color: colors.textSecondary,
+                lineHeight: 1.6,
+                margin: '0 0 40px'
+              }}
+            >
+              Sit down with our compliance engineers to evaluate your codebase against the Data Protection Board of India&apos;s statutory checklist before the May 13, 2027 enforcement deadline.
+            </p>
+
+            {/* Audit Deliverables Grid */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                gap: '20px',
+                textAlign: 'left',
+                marginBottom: '40px'
+              }}
+            >
+              <div
+                style={{
+                  backgroundColor: colors.cardBg,
+                  border: `1px solid ${colors.cardBorder}`,
+                  borderRadius: '12px',
+                  padding: '20px'
+                }}
+              >
+                <div style={{ color: colors.accent, marginBottom: '10px' }}>
+                  <TerminalIcon size={20} />
+                </div>
+                <div style={{ fontWeight: 700, fontSize: '15px', color: colors.textPrimary, marginBottom: '6px' }}>
+                  1. Static PII Discovery
+                </div>
+                <div style={{ fontSize: '13px', color: colors.textSecondary, lineHeight: 1.5 }}>
+                  Full scan of your GitHub/GitLab repositories detecting unconsented Aadhaar, PAN, and UPI data sinks.
+                </div>
+              </div>
+
+              <div
+                style={{
+                  backgroundColor: colors.cardBg,
+                  border: `1px solid ${colors.cardBorder}`,
+                  borderRadius: '12px',
+                  padding: '20px'
+                }}
+              >
+                <div style={{ color: colors.accent, marginBottom: '10px' }}>
+                  <ScaleLegalIcon size={20} />
+                </div>
+                <div style={{ fontWeight: 700, fontSize: '15px', color: colors.textPrimary, marginBottom: '6px' }}>
+                  2. RoPA &amp; Purpose Matrix
+                </div>
+                <div style={{ fontSize: '13px', color: colors.textSecondary, lineHeight: 1.5 }}>
+                  Review of your Section 5 purpose limitation disclosures and third-party data processor agreements.
+                </div>
+              </div>
+
+              <div
+                style={{
+                  backgroundColor: colors.cardBg,
+                  border: `1px solid ${colors.cardBorder}`,
+                  borderRadius: '12px',
+                  padding: '20px'
+                }}
+              >
+                <div style={{ color: colors.accent, marginBottom: '10px' }}>
+                  <LightningFastIcon size={20} />
+                </div>
+                <div style={{ fontWeight: 700, fontSize: '15px', color: colors.textPrimary, marginBottom: '6px' }}>
+                  3. 72-Hour Breach Readiness
+                </div>
+                <div style={{ fontSize: '13px', color: colors.textSecondary, lineHeight: 1.5 }}>
+                  Stress-test your CERT-In (6-hour) and DPBI (72-hour) incident response workflows to prevent ₹200 Cr penalties.
+                </div>
+              </div>
+
+              <div
+                style={{
+                  backgroundColor: colors.cardBg,
+                  border: `1px solid ${colors.cardBorder}`,
+                  borderRadius: '12px',
+                  padding: '20px'
+                }}
+              >
+                <div style={{ color: colors.accent, marginBottom: '10px' }}>
+                  <DatabaseIcon size={20} />
+                </div>
+                <div style={{ fontWeight: 700, fontSize: '15px', color: colors.textPrimary, marginBottom: '6px' }}>
+                  4. Zero-PII Blueprint
+                </div>
+                <div style={{ fontSize: '13px', color: colors.textSecondary, lineHeight: 1.5 }}>
+                  Architecture diagram showing how to integrate HMAC hashing and hot caching without database migrations.
+                </div>
+              </div>
+            </div>
+
+            {/* Primary Action Button */}
             <a
               href="https://cal.com/vouchops/audit"
               target="_blank"
               rel="noopener noreferrer"
               style={{
-                width: '100%',
-                padding: '14px',
-                borderRadius: '8px',
-                border: 'none',
-                backgroundColor: '#0284c7',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '12px',
+                backgroundColor: colors.accent,
                 color: '#ffffff',
-                fontSize: '14px',
-                fontWeight: 700,
-                textAlign: 'center',
+                padding: '16px 36px',
+                borderRadius: '14px',
+                fontSize: '16px',
+                fontWeight: 800,
                 textDecoration: 'none',
-                boxShadow: '0 4px 16px rgba(2, 132, 199, 0.4)',
-                boxSizing: 'border-box',
-                display: 'block',
-                transition: 'background-color 0.2s'
+                boxShadow: `0 8px 28px ${colors.accentGlow}`,
+                transition: 'all 0.2s ease'
               }}
             >
-              Book Free 15-Min Codebase Audit ➔
+              <CalendarClockIcon size={20} color="#ffffff" />
+              <span>Want an audit? Book a slot</span>
+              <ArrowRightIcon size={18} color="#ffffff" />
             </a>
           </div>
-        </div>
+        </TiltCard>
       </section>
 
       {/* FOOTER */}
       <footer
         style={{
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          padding: '36px 24px',
-          textAlign: 'center',
-          fontSize: '12px',
-          color: '#64748b',
-          backgroundColor: 'rgba(9, 13, 22, 0.9)'
+          position: 'relative',
+          zIndex: 10,
+          borderTop: `1px solid ${colors.navBorder}`,
+          backgroundColor: colors.navBg,
+          backdropFilter: 'blur(16px)',
+          padding: '40px 24px',
+          textAlign: 'center'
         }}
       >
-        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>🛡️</span>
-            <span style={{ color: '#f8fafc', fontWeight: 700 }}>Vouch (@vouchops)</span>
-            <span>— Zero-PII DPDP Act Compliance Engine</span>
+        <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', marginBottom: '16px' }}>
+            <img
+              src="/logo-transparent.png"
+              alt="Vouch Logo"
+              width={28}
+              height={28}
+              style={{ objectFit: 'contain' }}
+            />
+            <span style={{ fontWeight: 800, fontSize: '16px', color: colors.textPrimary }}>
+              VOUCH (@vouchops)
+            </span>
           </div>
 
-          <div style={{ display: 'flex', gap: '20px' }}>
-            <a href="/dashboard" style={{ color: '#94a3b8', textDecoration: 'none' }}>Live Dashboard</a>
-            <a href="https://github.com/vouchops" target="_blank" rel="noopener noreferrer" style={{ color: '#94a3b8', textDecoration: 'none' }}>GitHub</a>
-            <a href="https://cal.com/vouchops/audit" target="_blank" rel="noopener noreferrer" style={{ color: '#38bdf8', textDecoration: 'none' }}>Book Audit</a>
+          <p style={{ fontSize: '13px', color: colors.textSecondary, margin: '0 0 12px', maxWidth: '600px', marginLeft: 'auto', marginRight: 'auto' }}>
+            Zero-PII DPDP Act Compliance &amp; Consent-Ops Engine for Indian Technology Startups.
+            Locked to Mumbai (ap-south-1).
+          </p>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '20px', fontSize: '13px', color: colors.textMuted }}>
+            <a
+              href="https://github.com/Angshurpita/vouch"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: colors.accent, textDecoration: 'none', fontWeight: 600 }}
+            >
+              GitHub Repository
+            </a>
+            <span>•</span>
+            <a
+              href="https://www.npmjs.com/package/@vouchops/cli"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: colors.accent, textDecoration: 'none', fontWeight: 600 }}
+            >
+              npm @vouchops/cli
+            </a>
+            <span>•</span>
+            <a
+              href="https://cal.com/vouchops/audit"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: colors.accent, textDecoration: 'none', fontWeight: 600 }}
+            >
+              Want an audit? Book a slot
+            </a>
           </div>
-        </div>
-        <div style={{ marginTop: '16px', color: '#475569' }}>
-          Data residency enforced in Mumbai (ap-south-1). Statutory enforcement target: May 13, 2027.
+
+          <div style={{ fontSize: '11px', color: colors.textMuted, marginTop: '20px' }}>
+            © {new Date().getFullYear()} Vouch Technologies. Zero customer PII stored under any circumstances.
+          </div>
         </div>
       </footer>
     </div>

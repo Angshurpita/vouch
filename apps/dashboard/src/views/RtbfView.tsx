@@ -1,4 +1,5 @@
 import React from 'react';
+import { FileTextIcon } from '../components/Icons';
 
 export const RtbfView: React.FC = () => {
   const steps = [
@@ -120,9 +121,12 @@ export const RtbfView: React.FC = () => {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
           <div>
-            <h4 style={{ margin: 0, fontSize: '15px', color: '#4ade80' }}>
-              📜 Certified Proof of Erasure (Certificate ID: VOUCH-RTBF-20261123-9F2A)
-            </h4>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <FileTextIcon size={16} color="#4ade80" />
+              <h4 style={{ margin: 0, fontSize: '15px', color: '#4ade80' }}>
+                Certified Proof of Erasure (Certificate ID: VOUCH-RTBF-20261123-9F2A)
+              </h4>
+            </div>
             <span style={{ fontSize: '11px', color: '#64748b' }}>
               Cryptographically signed with SHA-256 seal & archived in Mumbai (ap-south-1)
             </span>

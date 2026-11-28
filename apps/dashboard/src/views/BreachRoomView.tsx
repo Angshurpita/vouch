@@ -1,5 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { vouchApi } from '../api/client';
+import { useTheme } from '../components/ThemeContext';
+import {
+  AlertTriangleIcon,
+  StatusDotIcon,
+  LockKeyIcon,
+  LightningFastIcon,
+  FileTextIcon,
+  GlobeIcon
+} from '../components/Icons';
 
 export const BreachRoomView: React.FC = () => {
   const [certInEnabled, setCertInEnabled] = useState<boolean>(true);
@@ -90,9 +99,12 @@ export const BreachRoomView: React.FC = () => {
         >
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <span style={{ fontSize: '12px', fontWeight: 700, color: '#f87171', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                🚨 DPBI Statutory Breach Deadline (Sec 8(6) & Rule 7)
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <AlertTriangleIcon size={16} color="#f87171" />
+                <span style={{ fontSize: '12px', fontWeight: 700, color: '#f87171', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                  DPBI Statutory Breach Deadline (Sec 8(6) & Rule 7)
+                </span>
+              </div>
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                 <span
                   style={{
@@ -101,10 +113,14 @@ export const BreachRoomView: React.FC = () => {
                     padding: '2px 8px',
                     borderRadius: '4px',
                     fontSize: '11px',
-                    fontWeight: 600
+                    fontWeight: 600,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px'
                   }}
                 >
-                  {isLiveEngine ? '🟢 Live API Engine' : '🟡 Standalone'}
+                  <StatusDotIcon status={isLiveEngine ? 'green' : 'amber'} size={6} />
+                  <span>{isLiveEngine ? 'Live API Engine' : 'Standalone'}</span>
                 </span>
                 <span
                   style={{
@@ -129,7 +145,8 @@ export const BreachRoomView: React.FC = () => {
           </div>
 
           <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px', color: '#94a3b8' }}>
-            <span>🔒 Protected by Vouch Zero-PII Invariant: Raw user identities are never exposed in incident logs.</span>
+            <LockKeyIcon size={14} color="#94a3b8" />
+            <span>Protected by Vouch Zero-PII Invariant: Raw user identities are never exposed in incident logs.</span>
           </div>
         </div>
 
@@ -149,9 +166,12 @@ export const BreachRoomView: React.FC = () => {
           >
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <span style={{ fontSize: '12px', fontWeight: 700, color: '#facc15', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                  ⚡ CERT-In Cyber Security Incident Alert (6-Hour SLA)
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <LightningFastIcon size={16} color="#facc15" />
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: '#facc15', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                    CERT-In Cyber Security Incident Alert (6-Hour SLA)
+                  </span>
+                </div>
                 <span
                   style={{
                     backgroundColor: 'rgba(234, 179, 8, 0.2)',
@@ -212,10 +232,14 @@ export const BreachRoomView: React.FC = () => {
             padding: '8px 16px',
             fontSize: '13px',
             fontWeight: 600,
-            cursor: 'pointer'
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
           }}
         >
-          📋 Auto-Drafted DPBI Form 1 Report
+          <FileTextIcon size={16} color="currentColor" />
+          <span>Auto-Drafted DPBI Form 1 Report</span>
         </button>
 
         <button
@@ -228,10 +252,14 @@ export const BreachRoomView: React.FC = () => {
             padding: '8px 16px',
             fontSize: '13px',
             fontWeight: 600,
-            cursor: 'pointer'
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
           }}
         >
-          🌐 Multilingual Customer Notifications (5 Languages)
+          <GlobeIcon size={16} color="currentColor" />
+          <span>Multilingual Customer Notifications (5 Languages)</span>
         </button>
       </div>
 
