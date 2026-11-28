@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useTheme } from '../components/ThemeContext';
 import { LiquidBackground } from '../components/LiquidBackground';
 import { TiltCard } from '../components/TiltCard';
+import { BookingModal } from '../components/BookingModal';
 import {
   ShieldCheckIcon,
   TerminalIcon,
@@ -20,13 +21,23 @@ import {
   CodeBracketIcon,
   DatabaseIcon,
   CheckCircleIcon,
-  MapPinIcon
+  MapPinIcon,
+  DownloadIcon,
+  BookOpenIcon,
+  FileTextIcon
 } from '../components/Icons';
 
 export default function LandingPage() {
   const { theme, toggleTheme, colors } = useTheme();
   const [copied, setCopied] = useState<boolean>(false);
   const [activeCodeTab, setActiveCodeTab] = useState<'cli' | 'react' | 'guard'>('cli');
+  const [isBookingOpen, setIsBookingOpen] = useState<boolean>(false);
+  const [bookingTopic, setBookingTopic] = useState<string>('');
+
+  const openBooking = (topic: string = '') => {
+    setBookingTopic(topic);
+    setIsBookingOpen(true);
+  };
 
   const cliCommand = 'npx @vouchops/cli@latest scan .';
 
@@ -104,6 +115,13 @@ app.post(
     >
       {/* 3D Liquid Interactive Background */}
       <LiquidBackground />
+
+      {/* Interactive Booking & Demo Query Modal */}
+      <BookingModal
+        isOpen={isBookingOpen}
+        onClose={() => setIsBookingOpen(false)}
+        defaultTopic={bookingTopic}
+      />
 
       {/* TOP NAVIGATION */}
       <header
@@ -206,6 +224,22 @@ app.post(
               Code SDK
             </a>
             <a
+              href="#manual"
+              style={{
+                fontSize: '14px',
+                color: colors.textSecondary,
+                textDecoration: 'none',
+                fontWeight: 600,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                transition: 'color 0.2s'
+              }}
+            >
+              <BookOpenIcon size={14} color={colors.accent} />
+              <span>User Manual</span>
+            </a>
+            <a
               href="#audit"
               style={{
                 fontSize: '14px',
@@ -215,7 +249,7 @@ app.post(
                 transition: 'color 0.2s'
               }}
             >
-              Codebase Audit
+              Book Audit
             </a>
           </nav>
 
@@ -245,28 +279,27 @@ app.post(
             </button>
 
             {/* Want an audit? Book a slot CTA */}
-            <a
-              href="https://cal.com/vouchops/audit"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              onClick={() => openBooking('Navbar Header CTA')}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
                 backgroundColor: colors.accent,
                 color: '#ffffff',
+                border: 'none',
                 padding: '10px 18px',
                 borderRadius: '12px',
                 fontSize: '13px',
                 fontWeight: 700,
-                textDecoration: 'none',
+                cursor: 'pointer',
                 boxShadow: `0 4px 16px ${colors.accentGlow}`,
                 transition: 'all 0.2s ease'
               }}
             >
               <CalendarClockIcon size={16} color="#ffffff" />
               <span>Want an audit? Book a slot</span>
-            </a>
+            </button>
           </div>
         </div>
       </header>
@@ -418,21 +451,20 @@ app.post(
 
         {/* CTA Buttons */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', flexWrap: 'wrap' }}>
-          <a
-            href="https://cal.com/vouchops/audit"
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            onClick={() => openBooking('Hero Primary Booking')}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: '10px',
               backgroundColor: colors.accent,
               color: '#ffffff',
+              border: 'none',
               padding: '14px 28px',
               borderRadius: '14px',
               fontSize: '15px',
               fontWeight: 700,
-              textDecoration: 'none',
+              cursor: 'pointer',
               boxShadow: `0 8px 24px ${colors.accentGlow}`,
               transition: 'all 0.2s ease'
             }}
@@ -440,10 +472,10 @@ app.post(
             <CalendarClockIcon size={18} color="#ffffff" />
             <span>Want an audit? Book a slot</span>
             <ArrowRightIcon size={16} color="#ffffff" />
-          </a>
+          </button>
 
           <a
-            href="#audit"
+            href="#manual"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -460,8 +492,8 @@ app.post(
               transition: 'all 0.2s ease'
             }}
           >
-            <ShieldCheckIcon size={18} color={colors.accent} />
-            <span>Explore 15-Min Codebase Audit</span>
+            <DownloadIcon size={18} color={colors.accent} />
+            <span>Download User Manual (PDF)</span>
           </a>
         </div>
       </section>
@@ -614,26 +646,25 @@ app.post(
                 </div>
               </div>
 
-              <a
-                href="https://cal.com/vouchops/audit"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                onClick={() => openBooking('Architecture Demo Video Slot')}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
                   backgroundColor: colors.accent,
                   color: '#ffffff',
+                  border: 'none',
                   padding: '8px 16px',
                   borderRadius: '8px',
                   fontSize: '12px',
                   fontWeight: 700,
-                  textDecoration: 'none'
+                  cursor: 'pointer'
                 }}
               >
                 <span>Want an audit? Book a slot</span>
                 <ArrowRightIcon size={12} color="#ffffff" />
-              </a>
+              </button>
             </div>
           </div>
         </TiltCard>
@@ -924,7 +955,176 @@ app.post(
         </TiltCard>
       </section>
 
-      {/* 5. 15-MINUTE CODEBASE AUDIT (REPLACES PRICING) */}
+      {/* 5. USER MANUAL DOWNLOAD SECTION */}
+      <section
+        id="manual"
+        style={{
+          position: 'relative',
+          zIndex: 10,
+          padding: '20px 24px 80px',
+          maxWidth: '1240px',
+          margin: '0 auto'
+        }}
+      >
+        <TiltCard
+          maxTilt={3}
+          style={{
+            padding: '48px',
+            border: `1px solid ${colors.badgeBorder}`,
+            boxShadow: `0 20px 50px -15px ${colors.accentGlow}`
+          }}
+        >
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '36px', alignItems: 'center' }}>
+            {/* Left Column: Manual Overview & Highlights */}
+            <div>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  backgroundColor: colors.badgeBg,
+                  border: `1px solid ${colors.badgeBorder}`,
+                  padding: '6px 14px',
+                  borderRadius: '999px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  color: colors.badgeText,
+                  marginBottom: '16px'
+                }}
+              >
+                <BookOpenIcon size={14} color={colors.badgeText} />
+                <span>Official Engineering Specification • 886 KB PDF</span>
+              </div>
+
+              <h2
+                style={{
+                  fontSize: 'clamp(28px, 3.8vw, 40px)',
+                  fontWeight: 900,
+                  color: colors.textPrimary,
+                  letterSpacing: '-1px',
+                  margin: '0 0 16px',
+                  lineHeight: 1.2
+                }}
+              >
+                Download the Vouch DPDP Implementation Manual
+              </h2>
+
+              <p
+                style={{
+                  fontSize: '15px',
+                  color: colors.textSecondary,
+                  lineHeight: 1.6,
+                  margin: '0 0 24px'
+                }}
+              >
+                The comprehensive architectural and statutory reference manual for CTOs, Data Protection Officers, and engineering leads. Contains complete integration specs, AST regex rules, and statutory incident playbooks.
+              </p>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '32px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: colors.textPrimary }}>
+                  <CheckCircleIcon size={16} color={colors.accent} />
+                  <span><strong>Chapter 1–2:</strong> Statutory Matrix &amp; Shift-Left CLI AST Scanning Rulebook</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: colors.textPrimary }}>
+                  <CheckCircleIcon size={16} color={colors.accent} />
+                  <span><strong>Chapter 3–4:</strong> Schedule 1 Multilingual React SDK &amp; Sub-10ms Fastify Guard</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: colors.textPrimary }}>
+                  <CheckCircleIcon size={16} color={colors.accent} />
+                  <span><strong>Chapter 5–6:</strong> Section 12 RTBF State Machine &amp; 72-Hour DPBI Incident Room</span>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+                {/* 1-Click PDF Download */}
+                <a
+                  href="/VOUCH-DPDP-USER-MANUAL.pdf"
+                  download="VOUCH-DPDP-USER-MANUAL.pdf"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    backgroundColor: colors.accent,
+                    color: '#ffffff',
+                    padding: '14px 28px',
+                    borderRadius: '12px',
+                    fontSize: '14px',
+                    fontWeight: 700,
+                    textDecoration: 'none',
+                    boxShadow: `0 6px 20px ${colors.accentGlow}`,
+                    transition: 'all 0.2s ease'
+                  }}
+                >
+                  <DownloadIcon size={18} color="#ffffff" />
+                  <span>Download Manual (PDF • 886 KB)</span>
+                </a>
+
+                {/* Consultation trigger */}
+                <button
+                  onClick={() => openBooking('User Manual Walkthrough Request')}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    backgroundColor: colors.cardBg,
+                    color: colors.textPrimary,
+                    border: `1px solid ${colors.cardBorder}`,
+                    padding: '13px 22px',
+                    borderRadius: '12px',
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease'
+                  }}
+                >
+                  <CalendarClockIcon size={16} color={colors.accent} />
+                  <span>Book Architecture Walkthrough</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Right Column: Visual Document Preview Card */}
+            <div
+              style={{
+                backgroundColor: colors.codeBg,
+                border: `1px solid ${colors.codeBorder}`,
+                borderRadius: '16px',
+                padding: '28px',
+                boxShadow: colors.cardShadow,
+                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                fontSize: '12px',
+                lineHeight: 1.7,
+                color: colors.textSecondary
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', borderBottom: `1px solid ${colors.codeBorder}`, paddingBottom: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <FileTextIcon size={16} color={colors.accent} />
+                  <span style={{ fontWeight: 700, color: colors.textPrimary }}>VOUCH-DPDP-USER-MANUAL.pdf</span>
+                </div>
+                <span style={{ fontSize: '11px', color: colors.badgeText, backgroundColor: colors.badgeBg, padding: '2px 8px', borderRadius: '4px' }}>
+                  v1.0 • 28 Pages
+                </span>
+              </div>
+
+              <div style={{ color: colors.accent, fontWeight: 700, marginBottom: '6px' }}>TABLE OF CONTENTS:</div>
+              <div>01. Executive Overview &amp; May 13, 2027 Enforcement Scope</div>
+              <div>02. Shift-Left Discovery: Verhoeff Checksum &amp; AST Engine</div>
+              <div>03. Zero-PII Invariant: HMAC-SHA256 Client-Side Architecture</div>
+              <div>04. Declarative RoPA Manifest (dpdp-manifest.yaml)</div>
+              <div>05. Multilingual Consent Notices in 12 Schedule Languages</div>
+              <div>06. Edge Runtime Enforcement Guard (&lt;10ms Middleware)</div>
+              <div>07. Right to be Forgotten (RTBF) &amp; CGST Statutory Holds</div>
+              <div>08. 72-Hour DPBI Form 1 &amp; CERT-In Incident Response SLA</div>
+              <div style={{ marginTop: '12px', color: '#22c55e', borderTop: `1px dashed ${colors.codeBorder}`, paddingTop: '8px' }}>
+                [STATUS] Document signed &amp; verified for production deployment
+              </div>
+            </div>
+          </div>
+        </TiltCard>
+      </section>
+
+      {/* 6. 15-MINUTE CODEBASE AUDIT & LIVE DEMO BOOKING */}
       <section
         id="audit"
         style={{
@@ -1073,22 +1273,21 @@ app.post(
               </div>
             </div>
 
-            {/* Primary Action Button */}
-            <a
-              href="https://cal.com/vouchops/audit"
-              target="_blank"
-              rel="noopener noreferrer"
+            {/* Primary Action Button (Opens Modal with dispatch to angshuganguly777@gmail.com) */}
+            <button
+              onClick={() => openBooking('Audit Section CTA')}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '12px',
                 backgroundColor: colors.accent,
                 color: '#ffffff',
+                border: 'none',
                 padding: '16px 36px',
                 borderRadius: '14px',
                 fontSize: '16px',
                 fontWeight: 800,
-                textDecoration: 'none',
+                cursor: 'pointer',
                 boxShadow: `0 8px 28px ${colors.accentGlow}`,
                 transition: 'all 0.2s ease'
               }}
@@ -1096,7 +1295,7 @@ app.post(
               <CalendarClockIcon size={20} color="#ffffff" />
               <span>Want an audit? Book a slot</span>
               <ArrowRightIcon size={18} color="#ffffff" />
-            </a>
+            </button>
           </div>
         </TiltCard>
       </section>
@@ -1132,7 +1331,7 @@ app.post(
             Locked to Mumbai (ap-south-1).
           </p>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '20px', fontSize: '13px', color: colors.textMuted }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '20px', fontSize: '13px', color: colors.textMuted, flexWrap: 'wrap' }}>
             <a
               href="https://github.com/Angshurpita/vouch"
               target="_blank"
@@ -1152,17 +1351,32 @@ app.post(
             </a>
             <span>•</span>
             <a
-              href="https://cal.com/vouchops/audit"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: colors.accent, textDecoration: 'none', fontWeight: 600 }}
+              href="/VOUCH-DPDP-USER-MANUAL.pdf"
+              download="VOUCH-DPDP-USER-MANUAL.pdf"
+              style={{ color: colors.accent, textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+            >
+              <DownloadIcon size={14} color={colors.accent} />
+              <span>User Manual (PDF)</span>
+            </a>
+            <span>•</span>
+            <button
+              onClick={() => openBooking('Footer Link')}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: colors.accent,
+                cursor: 'pointer',
+                fontWeight: 600,
+                fontSize: '13px',
+                padding: 0
+              }}
             >
               Want an audit? Book a slot
-            </a>
+            </button>
           </div>
 
           <div style={{ fontSize: '11px', color: colors.textMuted, marginTop: '20px' }}>
-            © {new Date().getFullYear()} Vouch Technologies. Zero customer PII stored under any circumstances.
+            © {new Date().getFullYear()} Vouch Technologies. Zero customer PII stored under any circumstances. Inquiries routed to angshuganguly777@gmail.com.
           </div>
         </div>
       </footer>
