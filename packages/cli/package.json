@@ -1,0 +1,56 @@
+{
+  "name": "@vouchops/cli",
+  "version": "0.1.1",
+  "description": "Shift-left DPDP PII discovery engine, RoPA manifest generator, SARIF reporter, and MCP server",
+  "license": "MIT",
+  "bin": {
+    "vouch-dpdp": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "dpdp",
+    "india",
+    "privacy",
+    "compliance",
+    "consent",
+    "devsecops",
+    "pii-scanner",
+    "ropa",
+    "sarif",
+    "mcp"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && chmod +x dist/index.js 2>/dev/null || true",
+    "dev": "tsx src/index.ts",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "fast-glob": "^3.3.2",
+    "picocolors": "^1.1.1",
+    "yaml": "^2.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

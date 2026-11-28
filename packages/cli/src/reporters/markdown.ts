@@ -1,0 +1,89 @@
+import { ScanResult } from '../engine/scanner.js';
+import * as path from 'node:path';
+
+export function generateMarkdownReport(result: ScanResult, baseDir: string = process.cwd()): string {
+  const { exposure, findings, manifest, scannedFilesCount, durationMs } = result;
+
+  const md: string[] = [];
+
+  md.push('# 🛡️ VOUCH (@vouchops) DPDP Statutory Risk & Penalty Assessment');
+  md.push('');
+  md.push(`**Generated:** ${new Date().toUTCString()}  `);
+  md.push(`**Compliance Framework:** Digital Personal Data Protection Act, 2023 & DPDP Rules, 2025  `);
+  md.push(`**Full Enforcement Deadline:** **May 13, 2027** (${exposure.daysRemainingUntilEnforcement} days remaining)  `);
+  md.push(`**Files Scanned:** ${scannedFilesCount} | **Scan Time:** ${durationMs}ms  `);
+  md.push('');
+  md.push('---');
+  md.push('');
+
+  // Executive Scorecard Table
+  md.push('## 1. Executive Summary & Statutory Penalty Exposure');
+  md.push('');
+  md.push('| Metric | Status | Statutory Context |');
+  md.push('| :--- | :--- | :--- |');
+  md.push(`| **Overall Risk Tier** | \`${exposure.riskTier}\` | Evaluated against DPDP Schedule Penalty Ceilings |`);
+  md.push(`| **DPDP Readiness Score** | **${exposure.dpdpReadinessScore} / 100** | Preparedness ahead of May 13, 2027 enforcement |`);
+  md.push(`| **Max Statutory Penalty Ceiling** | **₹${exposure.maxStatutoryCeilingCr} Crores** | Highest applicable ceiling under Section 8(5) / 8(6) / 9 |`);
+  md.push(`| **Total PII Findings** | **${exposure.totalFindings}** | Critical: ${exposure.criticalCount}, High: ${exposure.highCount}, Med: ${exposure.mediumCount}, Low: ${exposure.lowCount} |`);
+  md.push(`| **Data Residency** | **Mumbai (ap-south-1)** | All Vouch Ledgers & processing in India |`);
+  md.push('');
+
+  // Statutory Breakdown Table
+  md.push('## 2. Statutory Exposure by DPDP Act Section');
+  md.push('');
+  md.push('| DPDP Act Section | Description | Active Findings | Statutory Penalty Ceiling |');
+  md.push('| :--- | :--- | :---: | :---: |');
+  for (const item of Object.values(exposure.statuteBreakdown)) {
+    md.push(`| **${item.statute}** | ${item.name} | ${item.findingCount} | **₹${item.penaltyCeilingCr} Cr** |`);
+  }
+  md.push('');
+
+  // Discovered Findings List
+  md.push('## 3. Discovered Personal Data Leaks & Non-Compliance Items');
+  md.push('');
+  if (findings.length === 0) {
+    md.push('> ✅ **No PII leaks or unmasked log issues identified.** The scanned codebase satisfies initial DPDP shift-left checks.');
+  } else {
+    md.push('| # | Severity | Rule / Category | Location | DPDP Statute & Penalty | Remediation |');
+    md.push('| :-: | :--- | :--- | :--- | :--- | :--- |');
+
+    findings.forEach((f, idx) => {
+      const relFile = path.relative(baseDir, f.file).replace(/\\/g, '/');
+      const loc = `\`${relFile}:${f.line}:${f.column}\``;
+      const sevBadge = f.severity === 'CRITICAL' ? '🔴 **CRITICAL**' : f.severity === 'HIGH' ? '🟠 **HIGH**' : f.severity === 'MEDIUM' ? '🟡 **MEDIUM**' : '⚪ **LOW**';
+      md.push(`| ${idx + 1} | ${sevBadge} | \`${f.ruleId}\`<br>(${f.category}) | ${loc} | **${f.statute}**<br>(Up to ₹${f.penaltyCeilingInrCr} Cr) | ${f.recommendation} |`);
+    });
+  }
+  md.push('');
+
+  // RoPA Section
+  md.push('## 4. Generated Record of Processing Activities (RoPA)');
+  md.push('');
+  md.push(`- **Itemized Purposes Discovered:** ${manifest.spec.purposes.length}`);
+  md.push(`- **Third-Party Data Processors Discovered:** ${manifest.spec.third_party_processors.length}`);
+  md.push('- **Declarative Manifest Generated:** `dpdp-manifest.yaml`');
+  md.push('');
+  md.push('```yaml');
+  md.push('# Sample extract from generated dpdp-manifest.yaml');
+  md.push(`apiVersion: ${manifest.apiVersion}`);
+  md.push(`kind: ${manifest.kind}`);
+  md.push(`purposes_count: ${manifest.spec.purposes.length}`);
+  md.push(`processors_count: ${manifest.spec.third_party_processors.length}`);
+  md.push('```');
+  md.push('');
+
+  // 15-Minute Blueprint
+  md.push('## 5. 15-Minute Remediation Blueprint (Zero-PII Architecture)');
+  md.push('');
+  md.push('1. **Zero-PII User Transformation:** Never ingest raw emails or phone numbers into central telemetry. Pass user identifiers through `HMAC_SHA256(tenant_salt, user_id)`.');
+  md.push('2. **Frontend Multilingual Consent Notice:** Embed `@vouchops/consent-react` with English and Eighth Schedule languages (Hindi, Bengali, Tamil, etc.).');
+  md.push('3. **Sub-10ms Runtime Guard:** Enforce consent before SMS/marketing pipelines using `@vouchops/guard` (`requireConsent("marketing_sms")`).');
+  md.push('4. **Automate Right to be Forgotten (RTBF):** Deploy signed webhook listeners at `/api/vouch/rtbf-webhook` with Legal Hold support (e.g. GST Act 8-year invoice retention).');
+  md.push('5. **72-Hour Breach Alert Readiness:** Set up Vouch DPBI Breach Orchestrator to satisfy Section 8(6) mandatory reporting.');
+  md.push('');
+  md.push('---');
+  md.push('*Report automatically generated by Vouch (@vouchops) — Stripe for Indian Data Privacy.*');
+  md.push('');
+
+  return md.join('\n');
+}

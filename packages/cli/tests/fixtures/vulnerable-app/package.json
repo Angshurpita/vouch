@@ -1,0 +1,14 @@
+{
+  "name": "vulnerable-fintech-app",
+  "version": "1.0.0",
+  "description": "Sample vulnerable Node.js/Express app storing raw Indian PII without DPDP consent or encryption",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mixpanel": "^0.18.0",
+    "segment": "^0.1.3",
+    "razorpay": "^2.9.4"
+  }
+}
