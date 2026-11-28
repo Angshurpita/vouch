@@ -131,7 +131,7 @@ export const LightningFastIcon: React.FC<IconProps> = ({ size = 20, color = 'cur
 );
 
 export const PlayVideoIcon: React.FC<IconProps> = ({ size = 24, color = 'currentColor', style }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" stroke="none" style={style}>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={color} stroke="none" style={style}>
     <polygon points="5 3 19 12 5 21 5 3" />
   </svg>
 );
@@ -196,11 +196,11 @@ export const AlertTriangleIcon: React.FC<IconProps> = ({ size = 20, color = 'cur
   </svg>
 );
 
-export const IndiaBadgeIcon: React.FC<IconProps> = ({ size = 16, style }) => (
+export const IndiaBadgeIcon: React.FC<IconProps> = ({ size = 16, color = '#0284c7', style }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style}>
-    <circle cx="12" cy="12" r="10" stroke="#0284c7" strokeWidth="1.5" />
-    <circle cx="12" cy="12" r="3" fill="#0284c7" />
-    <path d="M12 4v4M12 16v4M4 12h4M16 12h4" stroke="#0284c7" strokeWidth="1.2" strokeLinecap="round" />
+    <circle cx="12" cy="12" r="10" stroke={color} strokeWidth="1.5" />
+    <circle cx="12" cy="12" r="3" fill={color} />
+    <path d="M12 4v4M12 16v4M4 12h4M16 12h4" stroke={color} strokeWidth="1.2" strokeLinecap="round" />
   </svg>
 );
 

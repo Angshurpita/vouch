@@ -8,6 +8,7 @@
     "allowJs": true,
     "incremental": true,
     "isolatedModules": true,
+    "types": ["node"],
     "plugins": [
       {
         "name": "next"

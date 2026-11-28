@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { vouchApi } from '../api/client';
-import { useTheme } from '../components/ThemeContext';
 import {
   AlertTriangleIcon,
   StatusDotIcon,
