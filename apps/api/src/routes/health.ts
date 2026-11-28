@@ -2,6 +2,23 @@ import { FastifyInstance } from 'fastify';
 import { CONFIG } from '../config.js';
 
 export async function healthRoutes(fastify: FastifyInstance) {
+  fastify.get('/', async () => {
+    return {
+      service: '@vouchops/api',
+      name: 'Vouch (@vouchops) Zero-PII DPDP Control Plane API',
+      status: 'online',
+      version: '0.1.0',
+      data_residency: CONFIG.DATA_RESIDENCY,
+      enforcement_deadline: CONFIG.ENFORCEMENT_DEADLINE,
+      endpoints: {
+        health: '/health',
+        notice: '/v1/notice',
+        consent: '/v1/consent',
+        ledger_verify: '/v1/ledger/verify'
+      }
+    };
+  });
+
   fastify.get('/health', async () => {
     return {
       status: 'ok',

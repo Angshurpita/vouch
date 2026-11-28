@@ -14,7 +14,7 @@ export const CONFIG = {
   UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN || '',
   DATABASE_URL: process.env.DATABASE_URL || '',
   SUPABASE_URL: process.env.SUPABASE_URL || 'https://oehvniouvcoeqbhgoiya.supabase.co',
-  SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || 'sb_publishable_0pJPDpnfNUDzupzbmElFYA_muuEBF_2',
+  SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
   DEFAULT_CONSENT_CACHE_TTL_SECONDS: 86400, // 24 hours
   STATUTORY_DSAR_DEADLINE_DAYS: 30
 };
