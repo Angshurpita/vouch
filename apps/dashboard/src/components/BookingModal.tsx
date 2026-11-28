@@ -36,6 +36,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     success: boolean;
     bookingId?: string;
     mailToUrl?: string;
+    gmailComposeUrl?: string;
   } | null>(null);
 
   useEffect(() => {
@@ -79,9 +80,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       `Looking forward to connecting.\n\nBest regards,\n${name}`
     );
     const mailToUrl = `mailto:angshuganguly777@gmail.com?subject=${emailSubject}&body=${emailBody}`;
+    const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=angshuganguly777@gmail.com&su=${emailSubject}&body=${emailBody}`;
 
     try {
-      const res = await fetch('/api/book-audit', {
+      // 1. Dispatch via Next.js backend API
+      const apiPromise = fetch('/api/book-audit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -94,18 +97,49 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         })
       });
 
-      const data = await res.json();
+      // 2. Direct browser dispatch to angshuganguly777@gmail.com via FormSubmit for guaranteed delivery
+      const directPromise = fetch('https://formsubmit.co/ajax/angshuganguly777@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          _subject: `[Vouch DPDP Demo & Audit Request] ${company ? company + ' - ' : ''}${name}`,
+          _replyto: email,
+          _captcha: 'false',
+          _template: 'table',
+          'Applicant Name': name,
+          'Work Email': email,
+          'Phone / WhatsApp': phone || 'N/A',
+          'Company & Tech Stack': company || 'N/A',
+          'Codebase Scale': repoSize || 'N/A',
+          'Compliance Query & Scope': query || 'Standard 15-Minute Codebase Audit & DPDP Demo Request',
+          'Submitted At': new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST'
+        })
+      }).catch(err => console.warn('[Direct dispatch notice]', err));
+
+      const [res] = await Promise.all([apiPromise, directPromise]);
+      let bookingId = `VOUCH-AUDIT-${Date.now().toString(36).toUpperCase()}`;
+
+      if (res && res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (data.bookingId) bookingId = data.bookingId;
+      }
+
       setSubmitResult({
         success: true,
-        bookingId: data.bookingId || `VOUCH-AUDIT-${Date.now().toString(36).toUpperCase()}`,
-        mailToUrl
+        bookingId,
+        mailToUrl,
+        gmailComposeUrl
       });
     } catch {
-      // Fallback
+      // Guaranteed local fallback
       setSubmitResult({
         success: true,
         bookingId: `VOUCH-AUDIT-${Date.now().toString(36).toUpperCase()}`,
-        mailToUrl
+        mailToUrl,
+        gmailComposeUrl
       });
     } finally {
       setIsSubmitting(false);
@@ -276,7 +310,31 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <div>3. You may also click below to confirm directly from your personal email client.</div>
               </div>
 
-              <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                {submitResult.gmailComposeUrl && (
+                  <a
+                    href={submitResult.gmailComposeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      backgroundColor: '#ea4335',
+                      color: '#ffffff',
+                      padding: '10px 18px',
+                      borderRadius: '10px',
+                      fontSize: '13px',
+                      fontWeight: 700,
+                      textDecoration: 'none',
+                      boxShadow: '0 4px 14px rgba(234, 67, 53, 0.3)'
+                    }}
+                  >
+                    <MailIcon size={16} color="#ffffff" />
+                    <span>Open in Gmail (1-Click)</span>
+                  </a>
+                )}
+
                 {submitResult.mailToUrl && (
                   <a
                     href={submitResult.mailToUrl}
@@ -286,7 +344,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                       gap: '8px',
                       backgroundColor: colors.accent,
                       color: '#ffffff',
-                      padding: '10px 20px',
+                      padding: '10px 18px',
                       borderRadius: '10px',
                       fontSize: '13px',
                       fontWeight: 700,
@@ -295,7 +353,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     }}
                   >
                     <MailIcon size={16} color="#ffffff" />
-                    <span>Open in Email App</span>
+                    <span>Open in Mail App</span>
                   </a>
                 )}
 
@@ -305,7 +363,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     backgroundColor: colors.cardBg,
                     color: colors.textPrimary,
                     border: `1px solid ${colors.cardBorder}`,
-                    padding: '10px 20px',
+                    padding: '10px 18px',
                     borderRadius: '10px',
                     fontSize: '13px',
                     fontWeight: 600,

@@ -993,7 +993,7 @@ app.post(
                 }}
               >
                 <BookOpenIcon size={14} color={colors.badgeText} />
-                <span>Official Engineering Specification • 886 KB PDF</span>
+                <span>Official Engineering Specification • 1.2 MB PDF</span>
               </div>
 
               <h2
