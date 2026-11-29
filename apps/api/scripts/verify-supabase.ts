@@ -2,38 +2,67 @@ import { createClient } from '@supabase/supabase-js';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-// Load .env manually to avoid external runtime dependency issues
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const envPath = path.resolve(__dirname, '../.env');
+// Multi-path .env loader to ensure credentials load regardless of execution working directory
+const scriptDir = typeof __dirname !== 'undefined' ? __dirname : path.resolve(process.cwd(), 'apps/api/scripts');
 
-if (fs.existsSync(envPath)) {
-  const envContent = fs.readFileSync(envPath, 'utf-8');
-  for (const line of envContent.split('\n')) {
-    const trimmed = line.trim();
-    if (trimmed && !trimmed.startsWith('#') && trimmed.includes('=')) {
-      const idx = trimmed.indexOf('=');
-      const key = trimmed.slice(0, idx).trim();
-      const val = trimmed.slice(idx + 1).trim();
-      if (!process.env[key]) {
-        process.env[key] = val;
+const candidateEnvPaths = [
+  path.resolve(scriptDir, '../.env'),
+  path.resolve(process.cwd(), '.env'),
+  path.resolve(process.cwd(), 'apps/api/.env')
+];
+
+for (const envPath of candidateEnvPaths) {
+  if (fs.existsSync(envPath)) {
+    try {
+      const envContent = fs.readFileSync(envPath, 'utf-8');
+      for (const line of envContent.split('\n')) {
+        const trimmed = line.trim();
+        if (trimmed && !trimmed.startsWith('#') && trimmed.includes('=')) {
+          const idx = trimmed.indexOf('=');
+          const key = trimmed.slice(0, idx).trim();
+          let val = trimmed.slice(idx + 1).trim();
+          // Strip wrapping quotes if present
+          if (
+            (val.startsWith('"') && val.endsWith('"')) ||
+            (val.startsWith("'") && val.endsWith("'"))
+          ) {
+            val = val.slice(1, -1);
+          }
+          if (!process.env[key]) {
+            process.env[key] = val;
+          }
+        }
       }
+      break;
+    } catch {
+      // Continue searching next candidate path
     }
   }
 }
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://oehvniouvcoeqbhgoiya.supabase.co';
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || 'sb_publishable_0pJPDpnfNUDzupzbmElFYA_muuEBF_2';
+const SUPABASE_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.SUPABASE_KEY ||
+  '';
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
-  console.error('❌ Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY');
+  console.error('❌ Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in environment or .env');
   process.exit(1);
 }
 
+// 10-second timeout fetch wrapper so network drops fail gracefully with diagnostics
+const timeoutFetch = (url: any, options: any = {}) => {
+  const signal = options.signal || AbortSignal.timeout(10000);
+  return fetch(url, { ...options, signal });
+};
+
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { persistSession: false, autoRefreshToken: false }
+  auth: { persistSession: false, autoRefreshToken: false },
+  global: {
+    fetch: timeoutFetch
+  }
 });
 
 function computeLedgerRecordHash(params: {
@@ -63,7 +92,7 @@ async function runVerification() {
   console.log('🛡️  VOUCH LIVE PRODUCTION SUPABASE VERIFICATION (@vouchops)');
   console.log('================================================================');
   console.log(`📍 Supabase Endpoint: ${SUPABASE_URL}`);
-  console.log(`📍 Configured Region: ${process.env.VOUCH_DB_REGION || 'ap-northeast-1'} (Prod: ap-south-1 Mumbai)\n`);
+  console.log(`📍 Configured Region: ${process.env.VOUCH_DB_REGION || 'ap-northeast-1'} (Target: ap-south-1 Mumbai)\n`);
 
   // Verify connection to Demo Startup
   const { data: tenant, error: tenantErr } = await supabase
@@ -73,7 +102,10 @@ async function runVerification() {
     .single();
 
   if (tenantErr || !tenant) {
-    throw new Error(`Failed to query demo tenant: ${tenantErr?.message}`);
+    throw new Error(
+      `Failed to query demo tenant: ${tenantErr?.message || 'Tenant not found'}\n` +
+      `Check your network connection and ensure SUPABASE_SERVICE_ROLE_KEY is active.`
+    );
   }
   console.log(`✅ Tenant Identified: "${tenant.name}" (${tenant.id})`);
   console.log(`   Tenant Salt: ${tenant.tenant_salt.slice(0, 12)}... (64-char HMAC key)\n`);
@@ -222,6 +254,6 @@ async function runVerification() {
 }
 
 runVerification().catch(err => {
-  console.error('❌ Verification failed:', err);
+  console.error('❌ Verification failed:', err?.message || err);
   process.exit(1);
 });

@@ -1,0 +1,2 @@
+# Treat video files as binary without delta compression
+*.mp4 binary -delta

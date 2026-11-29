@@ -8,6 +8,7 @@ import { VouchEngineDeck } from '../components/VouchEngineDeck';
 import { FaqSection } from '../components/FaqSection';
 import { TiltCard } from '../components/TiltCard';
 import { BookingModal } from '../components/BookingModal';
+import { VideoModal } from '../components/VideoModal';
 import {
   ShieldCheckIcon,
   TerminalIcon,
@@ -33,6 +34,7 @@ export default function LandingPage() {
   const [copied, setCopied] = useState<boolean>(false);
   const [activeCodeTab, setActiveCodeTab] = useState<'cli' | 'react' | 'guard'>('cli');
   const [isBookingOpen, setIsBookingOpen] = useState<boolean>(false);
+  const [isVideoOpen, setIsVideoOpen] = useState<boolean>(false);
   const [bookingTopic, setBookingTopic] = useState<string>('');
 
   const openBooking = (topic: string = '') => {
@@ -126,8 +128,19 @@ app.post(
         defaultTopic={bookingTopic}
       />
 
+      {/* Product Intro & Architecture Video Modal */}
+      <VideoModal
+        isOpen={isVideoOpen}
+        onClose={() => setIsVideoOpen(false)}
+        videoSrc="https://drive.google.com/file/d/1L8vxh4_fattxtvUUxNFZIQnSpEGQMl_S/view?usp=sharing"
+        title="Vouch (@vouchops) — Quick Intro & Architecture"
+      />
+
       {/* Responsive Floating Frosted Glass Navbar */}
-      <LandingNavbar onOpenBooking={openBooking} />
+      <LandingNavbar
+        onOpenBooking={openBooking}
+        onOpenVideo={() => setIsVideoOpen(true)}
+      />
 
       {/* 1. HERO SECTION WITH STAGGERED KINETIC REVEAL */}
       <section
@@ -326,6 +339,40 @@ app.post(
             <ArrowRightIcon size={16} color="#ffffff" />
           </button>
 
+          {/* View Product Intro Pill Button */}
+          <button
+            onClick={() => setIsVideoOpen(true)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              backgroundColor: isDark ? 'rgba(8, 120, 249, 0.15)' : 'rgba(8, 120, 249, 0.08)',
+              color: colors.accent,
+              border: `1px solid ${isDark ? 'rgba(8, 120, 249, 0.35)' : 'rgba(8, 120, 249, 0.25)'}`,
+              padding: '14px 24px',
+              borderRadius: '999px',
+              fontSize: '15px',
+              fontWeight: 650,
+              cursor: 'pointer',
+              backdropFilter: 'blur(16px)',
+              boxShadow: `0 4px 16px ${isDark ? 'rgba(8, 120, 249, 0.2)' : 'rgba(8, 120, 249, 0.08)'}`,
+              transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-1px) scale(1.02)';
+              e.currentTarget.style.backgroundColor = isDark ? 'rgba(8, 120, 249, 0.25)' : 'rgba(8, 120, 249, 0.14)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'none';
+              e.currentTarget.style.backgroundColor = isDark ? 'rgba(8, 120, 249, 0.15)' : 'rgba(8, 120, 249, 0.08)';
+            }}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span>View Product Intro</span>
+          </button>
+
           {/* Secondary Pill Button */}
           <a
             href="/dashboard"
@@ -426,7 +473,7 @@ app.post(
             How Vouch Enforces DPDP Without Storing Data
           </h2>
           <p style={{ fontSize: '15px', color: colors.textSecondary, maxWidth: '640px', margin: '0 auto' }}>
-            Watch the 90-second overview of our cryptographic control plane and sub-10ms edge middleware.
+            Watch a quick intro of our cryptographic control plane and sub-10ms edge middleware.
           </p>
         </div>
 
@@ -518,50 +565,102 @@ app.post(
                 gap: '12px'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div
+                onClick={() => setIsVideoOpen(true)}
+                style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}
+              >
                 <div
                   style={{
-                    width: '32px',
-                    height: '32px',
+                    width: '36px',
+                    height: '36px',
                     borderRadius: '50%',
-                    backgroundColor: 'rgba(8, 120, 249, 0.2)',
+                    backgroundColor: 'rgba(8, 120, 249, 0.25)',
+                    border: '1px solid rgba(8, 120, 249, 0.4)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#38bdf8'
+                    color: '#38bdf8',
+                    transition: 'transform 0.2s ease',
+                    flexShrink: 0
                   }}
                 >
-                  <PlayVideoIcon size={14} color="#38bdf8" />
+                  <PlayVideoIcon size={16} color="#38bdf8" />
                 </div>
                 <div>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff' }}>
-                    90-Second Architecture Overview
+                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffffff' }}>
+                    Quick Intro &amp; Architecture Walkthrough
                   </div>
-                  <div style={{ fontSize: '11px', color: '#94a3b8' }}>
-                    Watch how HMAC-SHA256 ensures complete zero-PII compliance
+                  <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '2px' }}>
+                    Watch the zero-PII cryptographic control plane walkthrough
                   </div>
                 </div>
               </div>
 
-              <button
-                onClick={() => openBooking('Architecture Demo Video Slot')}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  backgroundColor: '#0878F9',
-                  color: '#ffffff',
-                  border: 'none',
-                  padding: '8px 16px',
-                  borderRadius: '999px',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  cursor: 'pointer'
-                }}
-              >
-                <span>Want an audit? Book a slot</span>
-                <ArrowRightIcon size={12} color="#ffffff" />
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button
+                  onClick={() => setIsVideoOpen(true)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    backgroundColor: 'rgba(8, 120, 249, 0.2)',
+                    color: '#38bdf8',
+                    border: '1px solid rgba(8, 120, 249, 0.4)',
+                    padding: '8px 16px',
+                    borderRadius: '999px',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease'
+                  }}
+                >
+                  <PlayVideoIcon size={12} color="#38bdf8" />
+                  <span>Watch Quick Intro</span>
+                </button>
+
+                <a
+                  href="https://drive.google.com/file/d/1L8vxh4_fattxtvUUxNFZIQnSpEGQMl_S/view?usp=sharing"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                    color: '#94a3b8',
+                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    padding: '8px 14px',
+                    borderRadius: '999px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                    transition: 'all 0.2s ease'
+                  }}
+                >
+                  <span>Drive Link</span>
+                  <span aria-hidden="true" style={{ fontSize: '11px' }}>↗</span>
+                </a>
+
+                <button
+                  onClick={() => openBooking('Architecture Demo Video Slot')}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    backgroundColor: '#0878F9',
+                    color: '#ffffff',
+                    border: 'none',
+                    padding: '8px 16px',
+                    borderRadius: '999px',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  <span>Book a slot</span>
+                  <ArrowRightIcon size={12} color="#ffffff" />
+                </button>
+              </div>
             </div>
           </div>
         </TiltCard>

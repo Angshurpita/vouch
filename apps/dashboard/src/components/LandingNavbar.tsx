@@ -12,9 +12,10 @@ import {
 
 interface LandingNavbarProps {
   onOpenBooking: (topic?: string) => void;
+  onOpenVideo?: () => void;
 }
 
-export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onOpenBooking }) => {
+export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onOpenBooking, onOpenVideo }) => {
   const { theme, toggleTheme, colors } = useTheme();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -166,6 +167,41 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onOpenBooking }) =
 
         {/* Actions */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          {/* Watch Product Intro Pill */}
+          {onOpenVideo && (
+            <button
+              onClick={onOpenVideo}
+              aria-label="View Product Intro"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                height: '38px',
+                padding: '0 14px',
+                borderRadius: '999px',
+                fontSize: '13px',
+                fontWeight: 650,
+                backgroundColor: isDark ? 'rgba(8, 120, 249, 0.15)' : 'rgba(8, 120, 249, 0.08)',
+                color: colors.accent,
+                border: `1px solid ${isDark ? 'rgba(8, 120, 249, 0.3)' : 'rgba(8, 120, 249, 0.2)'}`,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                whiteSpace: 'nowrap'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = isDark ? 'rgba(8, 120, 249, 0.25)' : 'rgba(8, 120, 249, 0.15)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = isDark ? 'rgba(8, 120, 249, 0.15)' : 'rgba(8, 120, 249, 0.08)';
+              }}
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span>Product Intro</span>
+            </button>
+          )}
+
           {/* Theme Switcher Pill */}
           <button
             onClick={toggleTheme}
@@ -305,6 +341,37 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onOpenBooking }) =
               <ArrowRightIcon size={14} color={colors.textMuted} />
             </a>
           ))}
+          {onOpenVideo && (
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenVideo();
+              }}
+              style={{
+                fontSize: '15px',
+                fontWeight: 650,
+                color: colors.accent,
+                backgroundColor: isDark ? 'rgba(8, 120, 249, 0.12)' : 'rgba(8, 120, 249, 0.08)',
+                border: `1px solid ${isDark ? 'rgba(8, 120, 249, 0.25)' : 'rgba(8, 120, 249, 0.15)'}`,
+                padding: '10px 14px',
+                borderRadius: '10px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                cursor: 'pointer',
+                textAlign: 'left'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span>View Product Intro</span>
+              </div>
+              <ArrowRightIcon size={14} color={colors.accent} />
+            </button>
+          )}
+
           <button
             onClick={() => {
               setMobileMenuOpen(false);
